@@ -31,9 +31,13 @@ const Relief = (() => {
     devers: { long: p => p.l, forme: (p, d, t) => { const k = lisse(0, 10, d) * (1 - lisse(p.l - 10, p.l, d)); return k * p.pente * p.cote * borne(t, -8, 8); } },
     saut: { long: p => 34, forme: (p, d) => d < 15 ? p.h * Math.pow(Math.max(0, d) / 15, 1.7) : p.h * (1 - lisse(15, 34, d)) },
     rondins: { long: p => 12 + p.n * p.pas },
+    /* Crête : pente douce, sommet arrondi. Le char s'y poste en défilement. */
+    crete: { long: p => (p.a || 48) + 42, large: 24, forme: (p, d, t) => { const a = p.a || 48; return p.h * (d < a ? 1 - Math.pow(1 - borne(d / a, 0, 1), 1.6) : 1 - lisse(a, a + 40, d)) * (1 - lisse(24, 38, Math.abs(t))); } },
+    /* Levée de terre le long de la piste, percée de brèches. */
+    levee: { long: p => p.l, large: 11, forme: (p, d, t) => { const u = t * p.cote; if (u < 7 || u > 24) return 0; let k = lisse(7.5, 12, u) * (1 - lisse(14, 22, u)) * lisse(0, 10, d) * (1 - lisse(p.l - 10, p.l, d)); for (const [m, l] of p.breches) k *= lisse(l / 2 - 1, l / 2 + 4, Math.abs(d - m)); return p.h * k; } },
     chicane: { long: p => p.n * 24 },
   };
-  const VITESSE = { bosses: 1, ornieres: 1, fosse: 1, mur: 1, gue: 1, boue: 1, montee: 1, descente: 1, devers: 1, saut: 1, rondins: 1 };
+  const VITESSE = { bosses: 1, ornieres: 1, fosse: 1, mur: 1, gue: 1, boue: 1, montee: 1, descente: 1, devers: 1, saut: 1, rondins: 1, crete: 1, levee: 1 };
 
   /* Suit les tronçons comme une tortue : position, cap et altitude tous les 50 cm. */
   function tracer(P) {
@@ -77,7 +81,7 @@ const Relief = (() => {
     }
     function forme(s, t, i) {
       const T = V.L[V.tr[i]], f = TYPES[T.t].forme; let h = f && Math.abs(t) < 40 ? f(T, s - T.s0, t) : 0;
-      if (T.t !== 'gue' && T.t !== 'fosse') { const k = 1 - lisse(10, 20, Math.abs(t)); h *= T.t === 'boue' ? 1 - lisse(6.5, 8.5, Math.abs(t)) : k; }
+      if (!['gue', 'fosse', 'crete', 'levee'].includes(T.t)) { const k = 1 - lisse(10, 20, Math.abs(t)); h *= T.t === 'boue' ? 1 - lisse(6.5, 8.5, Math.abs(t)) : k; }
       return h;
     }
     const largeur = i => { const T = V.L[V.tr[i]], l = TYPES[T.t].large; return l ? l : DEMI; };
@@ -144,7 +148,7 @@ const Relief = (() => {
     const portes = []; { let der = 20; const fin = V.long - 34; for (const T of V.L) { const s = T.s0 + T.l; if (T.fin) break; const obst = VITESSE[T.t]; for (let q = der + 55; q < T.s0 + (obst ? -6 : T.l * .5); q += 55) { portes.push(q); der = q; } if (obst && s + 5 - der > 22 && s + 5 < fin - 14) { portes.push(s + 5); der = s + 5; } } portes.push(fin); }
     const P2 = portes.map((s, k) => ({ s, k, ...pt(s, 0), arrivee: k === portes.length - 1 }));
     /* Annonces du chef de char : une par obstacle. */
-    const obstacles = V.L.filter(T => VITESSE[T.t] && !T.sec).map(T => ({ type: T.t, s: T.s0 + (T.t === 'fosse' || T.t === 'mur' ? T.l / 2 - (T.t === 'mur' ? (T.l - 18) / 2 : T.w / 2) : 0), s0: T.s0, s1: T.s0 + T.l, T }));
+    const obstacles = V.L.filter(T => VITESSE[T.t] && !T.sec).map(T => ({ type: T.t, s: T.s0 + (T.t === 'crete' ? (T.a || 48) - 38 : T.t === 'fosse' || T.t === 'mur' ? T.l / 2 - (T.t === 'mur' ? (T.l - 18) / 2 : T.w / 2) : 0), s0: T.s0, s1: T.s0 + T.l, T }));
     return { P, V, PAS, surface, feuilles, remplir, sol, hauteur, brut, nature, eloigne, autour, matiere, eau, eaux, dalles, portes: P2, obstacles, point: pt, proche, long: V.long, centre: [cx, cz], boite: [x0, x1, z0, z1], tout() { feuilles.forEach(remplir); return this; } };
   }
   return { creer, lisse, borne, mele, hash, bruit, fbm, MAT, ADHERENCE, ROULEMENT, TYPES };

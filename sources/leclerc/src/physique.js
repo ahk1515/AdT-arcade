@@ -115,9 +115,10 @@ const Pilote = (() => {
     let v = 19; const a = 4.2; for (const o of R.obstacles) { if (o.s1 < E.s - 2) continue; const d = Math.max(0, o.s - 4.5 - E.s); if (d > 90) break; const c = ANNONCES[o.type](o.T)[2] / 3.6 * audace; v = Math.min(v, Math.sqrt(c * c + 2 * a * d)); }
     for (let d = 2; d < 60; d += 4) { const i = Math.round((E.s + d) / R.PAS); if (i >= R.V.n - 4) break; const k = Math.abs(Math.atan2(Math.sin(R.V.cap[i + 3] - R.V.cap[i]), Math.cos(R.V.cap[i + 3] - R.V.cap[i]))) / (3 * R.PAS), c = Math.sqrt(4.4 * audace / Math.max(.004, k)); v = Math.min(v, Math.sqrt(c * c + 2 * a * d)); } return v;
   }
-  function conduire(R, E, audace = 1) {
-    const v = allure(R, E, audace), l = 5 + Math.abs(E.vit) * .75, q = R.point(Math.min(R.long - 1, E.s + l), 0), dx = q.x - E.p[0], dz = q.z - E.p[2], e = Math.atan2(Math.sin(Math.atan2(dx, dz) - Math.atan2(E.avant[0], E.avant[2])), Math.cos(Math.atan2(dx, dz) - Math.atan2(E.avant[0], E.avant[2])));
-    const dv = v - E.vit; return { dir: borne(-e * 2.6, -1, 1), gaz: dv > 0 ? borne(dv * .7 + .25, 0, 1) : dv < -1.5 ? 0 : .12, frein: dv < -1.2 ? borne(-dv * .3, 0, 1) : 0 };
+  /* vise : allure imposée (m/s), négative pour reculer. Sert à l'approche des crêtes. */
+  function conduire(R, E, audace = 1, vise = null) {
+    const v = vise === null ? allure(R, E, audace) : Math.min(vise, allure(R, E, audace)), l = 5 + Math.abs(E.vit) * .75, q = R.point(Math.min(R.long - 1, E.s + l), 0), dx = q.x - E.p[0], dz = q.z - E.p[2], e = Math.atan2(Math.sin(Math.atan2(dx, dz) - Math.atan2(E.avant[0], E.avant[2])), Math.cos(Math.atan2(dx, dz) - Math.atan2(E.avant[0], E.avant[2])));
+    const dv = v - E.vit; if (vise !== null) return { dir: borne(-e * 2.6, -1, 1), gaz: Math.abs(v) < .3 ? 0 : borne(dv * .6 + Math.sign(v) * .12, -1, 1), frein: Math.abs(v) < .3 ? 1 : 0 }; return { dir: borne(-e * 2.6, -1, 1), gaz: dv > 0 ? borne(dv * .7 + .25, 0, 1) : dv < -1.5 ? 0 : .12, frein: dv < -1.2 ? borne(-dv * .3, 0, 1) : 0 };
   }
-  return { conduire };
+  return { conduire, allure };
 })();

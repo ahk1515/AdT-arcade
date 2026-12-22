@@ -5,7 +5,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `index.html` : page d'accueil, avec le choix du jeu
 - `griffon/index.html` : Griffon Arcade 0.6 (un seul fichier, fonctionne aussi hors connexion)
 - `appui-feu/index.html` : Appui Feu 0.2
-- `leclerc/index.html` : Leclerc Tout-terrain 0.1
+- `leclerc/index.html` : Leclerc Tout-terrain, version 2
 - `sources/` : code de chaque jeu, à modifier
 
 ## Publier une mise à jour
@@ -38,8 +38,8 @@ Pour refabriquer les modèles du Leclerc et du Tigre (`outils/preparer_modeles.m
 
 ## Modifier Leclerc Tout-terrain
 
-Dans `sources/leclerc/src` : `parcours.js` (tracés, temps, annonces), `physique.js` (conduite du char), `relief.js` (terrain), `char.js` (modèle), `decor.js` (paysage), `effets.js` (boue, eau, poussière), `son.js`, `jeu.js` (règles, commandes, caméra), `rendu.js` (image finale), `page.html` (textes et commandes).
-Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `leclerc/`. Tests : `npm test` (Playwright requis), `npm run conduite` (parcours joués sans image).
+Dans `sources/leclerc/src` : `parcours.js` (tracés, temps, annonces), `physique.js` (conduite), `relief.js` (terrain), `tactique.js` (défilements, chars adverses), `chef.js` (phrases du chef de char), `char.js` (montage du modèle), `decor.js`, `effets.js`, `son.js`, `jeu.js` (règles, commandes, caméras), `rendu.js` (image finale), `page.html` (textes et commandes).
+Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `leclerc/`. Tests : `npm test` (Playwright requis).
 
 ## Commandes de Griffon Arcade
 
@@ -61,6 +61,7 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 
 - Griffon (Griffon Arcade et Appui Feu) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
 - Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
+- Leclerc de Leclerc Tout-terrain : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Moteur 3D : [Three.js](https://threejs.org), licence MIT
 - Police : Saira Condensed, licence SIL Open Font 1.1
 - Autres véhicules, décors, robots, personnages, sons et interfaces : créés pour ces jeux
