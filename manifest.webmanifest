@@ -1,0 +1,24 @@
+{
+ "name": "AdT Arcade",
+ "short_name": "AdT Arcade",
+ "description": "Mini-jeux 3D gratuits aux commandes de véhicules blindés.",
+ "lang": "fr",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#141510",
+ "theme_color": "#141510",
+ "icons": [
+  {
+   "src": "images/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "images/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

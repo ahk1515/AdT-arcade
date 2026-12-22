@@ -1,0 +1,35 @@
+/* ===== RENDU FINAL =====
+   La scène est dessinée en haute dynamique, puis développée comme par une vraie caméra :
+   éclat des lumières vives, étalonnage de jour, imagerie thermique, amplification de nuit. */
+function creerDeveloppement(rendu) {
+  const T = THREE, x = rendu.extensions; if (!rendu.capabilities.isWebGL2 && rendu.capabilities.isWebGL2 !== undefined) return null; if (!(x.has('EXT_color_buffer_float') || x.has('EXT_color_buffer_half_float'))) return null;
+  const cible = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+  const u = { image: { value: cible.texture }, px: { value: new T.Vector2() }, mode: { value: 0 }, gain: { value: 1 }, temps: { value: 0 }, choc: { value: 0 }, expo: { value: 1 } };
+  const mat = new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `
+    precision highp float; varying vec2 v; uniform sampler2D image; uniform vec2 px; uniform float mode, gain, temps, choc, expo;
+    float alea(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    vec3 flou(vec2 p, float n){ vec2 e = px * exp2(n) * .5; return .25 * (textureLod(image, p + e * vec2(1., .4), n).rgb + textureLod(image, p + e * vec2(-1., -.4), n).rgb + textureLod(image, p + e * vec2(-.4, 1.), n).rgb + textureLod(image, p + e * vec2(.4, -1.), n).rgb); }
+    vec3 film(vec3 c){ return clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.); }
+    float lum(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
+    void main(){
+      vec2 p = v; float bande = step(.72, alea(vec2(floor(v.y * 34.), floor(temps * 24.)))); p.x += choc * bande * (alea(vec2(floor(v.y * 34.), temps)) - .5) * .12;
+      vec3 c = textureLod(image, p, 0.).rgb, voisin = .25 * (textureLod(image, p + px * vec2(1., 0.), 0.).rgb + textureLod(image, p - px * vec2(1., 0.), 0.).rgb + textureLod(image, p + px * vec2(0., 1.), 0.).rgb + textureLod(image, p - px * vec2(0., 1.), 0.).rgb);
+      vec3 eclat = flou(p, 2.) * .3 + flou(p, 3.5) * .3 + flou(p, 5.) * .25 + flou(p, 6.) * .15; vec2 q = v - .5; float coin = dot(q, q);
+      float bruit = alea(floor(v / px / 1.5) + fract(temps * 7.13) * 91.);
+      if (mode < .5) {
+        c = max(c + (c - voisin) * .22, 0.); vec3 vif = max(eclat - 1.05, 0.); c = c * expo + vif * .55; c = film(c * .8 - .004);
+        float l = lum(c); c = mix(vec3(l), c, .96 - .12 * smoothstep(.0, .5, c.g - c.b)); c *= mix(vec3(.94, 1., 1.07), vec3(1.02, 1., .97), smoothstep(.02, .55, l)); c *= 1. - coin * .34; c += (bruit - .5) * .011 * smoothstep(0., .08, l);
+      } else if (mode < 1.5) {
+        /* Thermique : contraste local renforcé, contours nets, bruit de capteur. */
+        float l = lum(c), m = lum(flou(p, 4.)); l = l + (l - lum(voisin)) * .9 + (l - m) * .35; l = clamp(l * 1.8, 0., 1.5); l = l / (1. + l * .32); l = pow(clamp(l, 0., 1.), .82);
+        l += (bruit - .5) * .05 + (alea(vec2(floor(v.y / px.y / 2.), 3.)) - .5) * .018; c = mix(vec3(.02, .026, .034), vec3(.97, .98, .95), clamp(l, 0., 1.)); c *= 1. - coin * .3; c = c * c;
+      } else {
+        /* Amplification : la moindre lueur bave, le grain fourmille. */
+        float l = lum(c) * gain; l += max(lum(eclat) * gain - .35, 0.) * .9; l = 1. - exp(-l * 2.1); l = l * l * (1.6 - .6 * l) * .95 + .05; l += (bruit - .5) * (.17 - .08 * l) + (alea(floor(v / px / 3.) + fract(temps * 3.7) * 57.) - .5) * .06;
+        l *= 1. - smoothstep(.16, .5, coin) * .7; l = clamp(l, 0., 1.); c = mix(vec3(.004, .03, .012), vec3(.30, .80, .33), l); c = mix(c, vec3(.86, 1., .82), smoothstep(.78, 1., l)); c = pow(c, vec3(1.55));
+      }
+      c += choc * bande * .08; c = clamp(c, 0., 1.); gl_FragColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.);
+    }` });
+  const sc = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; sc.add(quad); const ca = new T.Camera();
+  return { u, taille(w, h) { cible.setSize(Math.max(4, w), Math.max(4, h)); u.px.value.set(1 / w, 1 / h); }, leger() { cible.dispose(); cible.samples = 0; }, dessiner(scene, cam) { rendu.setRenderTarget(cible); rendu.render(scene, cam); rendu.setRenderTarget(null); const i = [rendu.info.render.calls, rendu.info.render.triangles]; rendu.render(sc, ca); return i; } };
+}

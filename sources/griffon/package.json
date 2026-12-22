@@ -1,1 +1,1 @@
-{"name":"griffon-arcade","version":"0.5.0","private":true,"scripts":{"construire":"node outils/construire.mjs","test":"node outils/tests.cjs"},"devDependencies":{"three":"0.188.0","@fontsource/saira-condensed":"5.3.1","esbuild":"0.28.2"}}
+{"name":"griffon-arcade","version":"0.6.0","private":true,"scripts":{"construire":"node outils/construire.mjs","test":"node outils/tests.cjs"},"devDependencies":{"three":"0.188.0","@fontsource/saira-condensed":"5.3.1","esbuild":"0.28.2"}}
