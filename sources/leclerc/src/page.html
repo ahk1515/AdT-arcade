@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Leclerc Tout-terrain</title>
-<meta name="claude:search" content="Jeu de conduite tout-terrain en 3D : piloter un char Leclerc sur six parcours contre la montre, avec fossés, murs, boue, gué, crêtes, tir en marche et raid de nuit. Se joue au clavier, à la manette ou au doigt sur téléphone. Simulateur de char, course d'obstacles, trial, rallye.">
-<meta name="description" content="Prenez les commandes d'un char Leclerc : fossés, murs, boue, gué, dévers et sauts, contre la montre.">
+<meta name="claude:search" content="Jeu de conduite tout-terrain en 3D : piloter un char Leclerc sur neuf parcours contre la montre, avec fossés, murs, boue, gué, raid de nuit, vue du pilote à travers ses épiscopes, et combat depuis les crêtes en défilement d'observation puis de tir. Se joue au clavier, à la manette ou au doigt sur téléphone. Simulateur de char, course d'obstacles, trial.">
+<meta name="description" content="Prenez les commandes d'un char Leclerc : tout-terrain contre la montre, vue pilote trappe fermée et combat en défilement.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141510">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #vue{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #noir{position:absolute;inset:0;background:#0b0c09;opacity:0;pointer-events:none;transition:opacity .28s}#noir.on{opacity:1}
 .ecran,.plein{display:none}
-[data-etat=accueil] #accueil,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]){display:flex}
+[data-etat=accueil] #accueil,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]),#fiche:not([hidden]){display:flex}
 .cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:19px 34px 20px;border-radius:3px}.cta:active{background:#fff}.cta:disabled{opacity:.6}
 .lien{min-height:44px;padding:8px 14px;font-size:18px;line-height:28px;border-radius:6px;background:rgba(35,30,21,.72);color:inherit;text-decoration:none}
 /* Accueil */
@@ -36,7 +36,7 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
 #missions svg path,#etoiles svg path{fill:currentColor;opacity:.28}#missions .pleine path,#etoiles .pleine path{fill:#e2a72c;opacity:1}
 #nomMission{font-weight:800;font-size:28px;line-height:1}#meteo{font-size:17px;color:#dcd6bd;margin-top:-9px}#texteMission{max-width:27em;font-size:20px;min-height:2.7em}
 .rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}#record{font-size:19px;font-variant-numeric:tabular-nums}
-.modes{font-size:16px;opacity:.92;max-width:40em}.credit{font-size:14px;opacity:.8;max-width:44em}
+.modes{font-size:16px;opacity:.92;max-width:40em}.credit{font-size:14px;opacity:.8;max-width:44em}.credit a{color:inherit}
 .tact .souris,.modes .doigt{display:none}.tact .modes .doigt{display:inline}
 @container (max-height:480px){#accueil{gap:8px;padding-bottom:calc(16px + var(--hb));width:56cqw}h1{font-size:42px}h1 br{display:none}#missions button{width:50px;height:46px}#nomMission{font-size:23px}#texteMission{font-size:17px;line-height:1.2;min-height:2.4em}#meteo{font-size:15px;margin-top:-5px}.modes{font-size:15px;line-height:1.2}.credit{font-size:12.5px;line-height:1.2}#accueil .cta{font-size:24px;padding:13px 28px}}
 @container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;padding-top:120px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(27,24,17,.92),rgba(27,24,17,.66) 62%,transparent)}#accueil h1{position:fixed;left:calc(20px + var(--hg));top:calc(22px + var(--hh));font-size:clamp(50px,16cqw,84px);text-shadow:0 2px 18px rgba(20,18,12,.8)}}
@@ -47,7 +47,7 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
 #temps{display:block;font-weight:800;font-size:clamp(34px,8.6cqh,58px);line-height:.95;font-variant-numeric:tabular-nums}#objectif{font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}
 #ruban{position:relative;width:min(34cqw,420px);height:14px;margin:7px auto 0}#ruban::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:rgba(246,234,208,.32)}#ruban i{position:absolute;top:2px;width:3px;height:10px;margin-left:-1px;background:var(--sable);opacity:.85}#ruban b{position:absolute;top:-1px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid var(--orange);filter:drop-shadow(0 1px 2px #000)}#ruban u{position:absolute;left:0;top:5px;height:4px;border-radius:2px;background:var(--orange)}
 /* Annonce du chef de char */
-#annonce{position:absolute;top:var(--h);left:var(--g);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;max-width:min(32cqw,340px);padding:9px 15px 10px 11px;background:var(--fond);border-radius:6px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}#annonce.on{opacity:1;transform:none}
+#annonce{position:absolute;top:var(--h);left:var(--g);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;max-width:min(30cqw,340px);padding:9px 15px 10px 11px;background:var(--fond);border-radius:6px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}#annonce.on{opacity:1;transform:none}
 #annonce svg{width:clamp(40px,11cqh,58px);height:clamp(40px,11cqh,58px);fill:none;stroke:var(--sable);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2}#annonce strong{font-weight:800;font-size:clamp(19px,4.6cqh,26px);line-height:1.02}#annonce small{font-size:clamp(14px,3.3cqh,17px);line-height:1.15}#annonce em{grid-column:1/-1;font-style:normal;font-size:clamp(15px,3.6cqh,19px);line-height:1.15;font-variant-numeric:tabular-nums;color:#ffd9ae}
 #carte{position:absolute;top:var(--h);right:var(--d);width:clamp(84px,24cqh,138px);height:clamp(84px,24cqh,138px);border-radius:50%;background:var(--fond)}
 .outil{position:absolute;pointer-events:auto;width:48px;height:48px;border-radius:7px;background:var(--fond);display:grid;place-items:center;touch-action:none}.outil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.outil:active{background:rgba(246,234,208,.35)}
@@ -60,6 +60,32 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
 #avis{position:absolute;left:0;right:0;top:calc(var(--h) + clamp(88px,25cqh,150px));display:grid;justify-items:center;gap:5px}#avis p{padding:3px 14px 4px;border-radius:4px;background:var(--fond);font-size:clamp(17px,4.4cqh,24px);line-height:1.2;animation:avis 2.3s forwards}#avis p.mal{background:#b23a14;color:#fff}#avis p.bien{background:#e9e4d2;color:#1a1c16}#avis b{font-weight:800}@keyframes avis{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
 #secousse{position:absolute;inset:0;box-shadow:inset 0 0 120px 20px rgba(178,58,20,.75);opacity:0}#secousse.go{animation:sec .6s}@keyframes sec{0%{opacity:1}}
 #viseur{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px;opacity:0;transition:opacity .2s;fill:none;stroke:var(--sable);stroke-width:2.5;filter:drop-shadow(0 0 2px #000)}#viseur.on{opacity:.9}#viseur.pret{stroke:var(--orange);stroke-width:4;opacity:1}
+/* Le chef de char parle */
+#chef{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + clamp(96px,26cqh,150px));max-width:min(52cqw,620px);padding:4px 16px 6px;border-radius:5px;background:rgba(27,24,17,.74);font-size:clamp(18px,4.8cqh,27px);line-height:1.15;text-align:center;opacity:0;transition:opacity .15s}#chef.on{opacity:1}#chef.fort{background:var(--orange);color:#1a1208;font-weight:800}
+/* Crête : image du viseur du chef et silhouette exposée */
+#pip,#expo{display:none}[data-poste="1"] #pip,[data-poste="1"] #expo{display:block}[data-poste="1"] #annonce{display:none}
+#pip{position:absolute;left:1.5%;top:3.5%;width:30%;height:30%;box-shadow:0 0 0 3px #1b1c17,0 0 0 4.5px rgba(246,234,208,.4);border-radius:3px}#pip::before,#mire::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--sable),var(--sable)) 50% 50%/18% 1.5px no-repeat,linear-gradient(var(--sable),var(--sable)) 50% 50%/1.5px 26% no-repeat;opacity:.8}
+#optique{position:absolute;left:1.5%;width:30%;top:3.5%;padding:2px 9px;font-size:clamp(13px,3.4cqh,17px);line-height:1.3;text-shadow:0 1px 2px #000,0 0 6px #000;display:none;font-variant-numeric:tabular-nums}[data-poste="1"] #optique,[data-vue=chef] #optique{display:block}
+#expo{position:absolute;left:1.5%;width:30%;top:calc(33.5% + 7px);padding:4px 10px 6px;background:var(--fond);border-radius:4px}#expo div{display:flex;align-items:center;gap:10px}#expo svg{flex:0 0 auto;width:clamp(66px,20cqh,120px);height:auto;fill:#79806a}#expo .vu{fill:var(--orange)}#expo #talus{fill:#5d4c33}#expoNom{font-weight:800;font-size:clamp(15px,4.2cqh,22px);line-height:1.02}#expo[data-n="2"] #expoNom{color:#a8e08c}#expo[data-n="1"] #expoNom{color:#cfe3f2}#expo[data-n="3"] #expoNom{color:#ff9a62}
+#expo i{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(246,234,208,.22);overflow:hidden}#repere{display:block;height:100%;width:0;background:#ffc04d}#expo.alerte #repere{background:#ff4b2b}#expo.alerte{box-shadow:0 0 0 2px #ff4b2b}
+/* Poste du pilote : trois épiscopes dans une caisse sombre */
+#poste,#mire{display:none}[data-vue=pilote] #poste,[data-vue=chef] #mire{display:block}#poste{position:absolute;inset:0}
+#poste>svg.cloison{position:absolute;inset:0;width:100%;height:100%}
+.epi{position:absolute;border-radius:7px;box-shadow:0 0 0 7px #0b0c0a,0 0 0 9px #31342b,0 0 0 17px #191b16,0 0 0 18px #3a3d33,inset 0 0 22px 5px rgba(0,0,0,.75)}.epi::before,.epi::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;top:calc(50% - 4px);background:radial-gradient(circle at 35% 30%,#777a69,#26281f 70%)}.epi::before{left:-20px}.epi::after{right:-20px}
+.epi b{position:absolute;left:0;right:0;top:calc(100% + 21px);text-align:center;font-weight:600;font-size:13px;color:#8f927d}
+#e0{left:28.5%;top:21.5%;width:43%;height:32.5%}#e1{left:3%;top:24.5%;width:22.5%;height:26.5%}#e2{left:74.5%;top:24.5%;width:22.5%;height:26.5%}
+#volant{position:absolute;left:50%;bottom:calc(-1*clamp(88px,30cqh,190px));width:clamp(210px,68cqh,440px);aspect-ratio:1;transform:translateX(-50%);fill:none;stroke:#23251e;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 -1px 0 #4b4e41)}
+#tourelleC{position:absolute;right:calc(50% + clamp(86px,25cqh,150px));bottom:calc(var(--b) + 4px);width:clamp(50px,14cqh,84px);text-align:center;font-size:14px;line-height:1.1;color:#cfd2b8}#tourelleC svg{display:block;width:100%;fill:#10120d;stroke:#575b4a;stroke-width:2}#aiguille{transform-origin:24px 24px;stroke:#d8dcb4;stroke-width:4;stroke-linecap:round}
+[data-vue=pilote] :is(#carte,#annonce,#viseur,#pip,#expo,#optique){display:none!important}[data-vue=pilote] .outil{top:var(--h)!important}[data-vue=pilote] #pause{right:var(--d)}[data-vue=pilote] #bVue{right:calc(var(--d) + 54px)}[data-vue=pilote] #bRemise{right:calc(var(--d) + 108px)}[data-vue=pilote] #bLave{right:calc(var(--d) + 162px)}[data-vue=pilote] #bFum{right:calc(var(--d) + 216px)}
+[data-vue=pilote] #ruban{width:min(26cqw,420px)}[data-vue=pilote] #chef{bottom:auto;top:calc(54% + 30px)}[data-vue=pilote] #avis{top:58%}[data-vue=pilote]:has(#chef.on) #avis{top:calc(54% + 84px)}
+.tact .epi b{display:none}.tact #chef{left:46%;max-width:47cqw}.tact [data-vue=pilote] #ruban{display:none}#bLave{display:none}[data-vue=pilote] #bLave{display:grid}#bLave.appel{background:var(--orange);color:#1a1208}#bFum{right:calc(var(--d) + clamp(84px,24cqh,138px) + 65px);top:calc(var(--h) + 55px)}#bFum b{position:absolute;right:4px;bottom:0;font-size:15px;line-height:1.2}
+#mire{position:absolute;inset:0;background:radial-gradient(ellipse 62cqh 47cqh at 50% 50%,transparent 97%,#0a0b08 100%)}[data-vue=chef] :is(#pip,#viseur){display:none!important}[data-vue=chef] #optique{left:50%;transform:translateX(-50%);top:calc(50% + 15cqh);width:auto}[data-vue=chef] #expo{top:auto;bottom:calc(var(--b) + 4px)}.tact [data-vue=chef] #expo{bottom:auto;top:var(--h)}
+/* Fiche savoir-faire */
+#positions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(94cqw,1060px);text-align:left}#positions div{background:rgba(35,30,21,.8);border-radius:6px;padding:10px 12px 12px}#positions svg{width:100%;height:auto;fill:#79806a}#positions .vu{fill:var(--orange)}#positions .ter{fill:#5d4c33}#positions b{display:block;font-weight:800;font-size:20px;line-height:1.05;margin:6px 0 3px}#positions p{font-size:16px;line-height:1.2}
+#fiche .suite{max-width:46em;font-size:17px;line-height:1.25}
+@container (max-height:480px){#positions{gap:8px}#positions div{padding:6px 9px 8px}#positions b{font-size:16px}#positions p{font-size:13.5px;line-height:1.15}#fiche .suite{font-size:14px;line-height:1.2}}
+@container (max-aspect-ratio:1/1){#positions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#missions hr{flex:0 0 2px;width:2px;height:44px;margin:auto 3px;border:0;background:rgba(246,234,208,.4)}
 /* Commandes tactiles */
 #tactile{display:none}.tact #tactile{display:block}
 #zoneM{position:absolute;left:0;bottom:0;width:44cqw;height:68cqh;pointer-events:auto;touch-action:none}
@@ -87,6 +113,10 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
 <div id="hud">
   <div id="secousse"></div>
   <svg id="viseur" viewBox="0 0 84 84" aria-hidden="true"><path d="M6 24V6h18M60 6h18v18M78 60v18H60M24 78H6V60"/><path d="M42 34v16M34 42h16"/></svg>
+  <div id="poste" aria-hidden="true"><svg class="cloison" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="tole" x2="0" y2="1"><stop offset="0" stop-color="#141611"/><stop offset=".56" stop-color="#2b2e25"/><stop offset=".6" stop-color="#1c1e18"/><stop offset="1" stop-color="#0e0f0c"/></linearGradient></defs><path fill="url(#tole)" fill-rule="evenodd" d="M0 0H1000V1000H0zM285 215V540H715V215zM30 245V510H255V245zM745 245V510H970V245z"/></svg><div class="epi" id="e0"></div><div class="epi" id="e1"><b>Gauche</b></div><div class="epi" id="e2"><b>Droite</b></div><svg id="volant" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88"/><path d="M14 92l52 14M186 92l-52 14M100 188v-44"/></svg><div id="tourelleC"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M24 3v4M45 24h-4M24 45v-4M3 24h4"/><path id="aiguille" d="M24 28V9"/></svg>Canon <span id="heure">12 h</span></div></div>
+  <div id="mire"></div><div id="pip"></div><div id="optique"></div>
+  <div id="expo"><div><svg viewBox="0 0 108 64" aria-hidden="true"><defs><clipPath id="coupe"><rect id="expoHaut" x="0" y="0" width="108" height="0"/></clipPath></defs><g transform="matrix(-1 0 0 1 108 0)"><g><path d="M2 42l5-11h14l2-1h60l9 4 7 8-8 14-5 3H14l-6-4zM21 30l2-11 6-4h34l11 6 2 9zM72 23h34v4H72zM57 15V8h8v7zM30 15v-3h12v3z"/></g><g class="vu" clip-path="url(#coupe)"><path d="M2 42l5-11h14l2-1h60l9 4 7 8-8 14-5 3H14l-6-4zM21 30l2-11 6-4h34l11 6 2 9zM72 23h34v4H72zM57 15V8h8v7zM30 15v-3h12v3z"/></g></g><path id="talus"/></svg><span id="expoNom">À couvert</span></div><i><u id="repere"></u></i></div>
+  <div id="chef" role="status"></div>
   <div id="annonce" role="status"><svg id="aIcone" viewBox="0 0 48 48" aria-hidden="true"></svg><strong id="aNom"></strong><small id="aConseil"></small><em id="aVitesse"></em></div>
   <div id="chrono"><b id="temps">0:00,0</b><span id="objectif"></span><div id="ruban" aria-hidden="true"></div></div>
   <canvas id="carte" width="276" height="276" aria-hidden="true"></canvas>
@@ -99,6 +129,8 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
   </div>
   <button id="feu" class="vide" aria-label="Tirer" hidden>Feu</button>
   <button class="outil" id="bRemise" aria-label="Remettre le char en piste"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9.500 1L6 4l3.500 3.500"/></svg></button>
+  <button class="outil" id="bFum" aria-label="Tirer les fumigènes" hidden><svg viewBox="0 0 24 24"><path d="M6 19a4 4 0 010-8 5 5 0 019-3 4.500 4.500 0 013 8.500H6"/></svg><b id="nFum">2</b></button>
+  <button class="outil" id="bLave" aria-label="Lave-glace"><svg viewBox="0 0 24 24"><path d="M3 9a13 13 0 0118 0l-4 8H7zM12 17L8 8M9 21h.01M15 21h.01"/></svg></button>
   <button class="outil" id="bVue" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M3 7.500h11v9H3zM14 11l6-3.500v9L14 13"/></svg></button>
   <button class="outil" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
 </div>
@@ -107,13 +139,14 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
   <h1>Leclerc <br>Tout-terrain</h1>
   <div id="missions" role="group" aria-label="Choix du parcours"></div>
   <p id="nomMission"></p><p id="meteo"></p><p id="texteMission"></p>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
-  <p class="modes"><span class="souris">Flèches ou ZQSD pour conduire. Espace : frein. F : tir. C : vue. R : remise en piste. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : direction à gauche, pédales à droite.</span></p>
-  <p class="credit">Projet indépendant et non officiel. Modèle 3D, terrains et sons créés pour ce jeu.</p>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="savoir" hidden>Les positions</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <p class="modes"><span class="souris">Flèches ou ZQSD pour conduire. Espace : frein. F : tir. C : vue. G : fumigènes. L : lave-glace. R : remise en piste. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : direction à gauche, pédales à droite.</span></p>
+  <p class="credit">Projet indépendant et non officiel. Modèle 3D : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">« Char Leclerc » par andertan</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adapté pour le jeu. Terrains et sons créés pour ce jeu.</p>
 </main>
 <div id="noir"></div>
-<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien fant"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien fant"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="fiche" class="plein" hidden><h2>Se servir du terrain</h2><div id="positions"></div><p class="suite">Tir terminé, reculez : l’adversaire vous repère en quelques secondes. Surveillez la barre sous la silhouette, et masquez-vous avec les fumigènes en cas de besoin.</p><div class="rang"><button class="cta" id="jouerFiche">Jouer</button><button class="lien" id="fermerFiche">Fermer</button></div></section>
+<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien voix"></button><button class="lien fant"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien fant"></button><button class="lien" id="quitter">Accueil</button></div></section>
 <section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><dl id="bilan"></dl><div class="rang"><button class="cta" id="suivante">Parcours suivant</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Leclerc Tout-terrain</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
