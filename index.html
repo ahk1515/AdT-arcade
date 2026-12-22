@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>AdT Arcade</title>
-<meta name="description" content="Mini-jeux 3D gratuits aux commandes de véhicules blindés, à jouer dans le navigateur.">
+<meta name="description" content="Trois mini-jeux 3D gratuits : tir en Griffon, observation et appui feu, conduite du char Leclerc. À jouer dans le navigateur.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141510">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="AdT Arcade"><meta property="og:description" content="Prenez les commandes de la tourelle du Griffon : six phases, de l'aube à la nuit noire.">
+<meta property="og:title" content="AdT Arcade"><meta property="og:description" content="Trois mini-jeux 3D gratuits : tir en Griffon, observation et appui feu, conduite du char Leclerc. À jouer dans le navigateur.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://ahk1515.github.io/AdT-arcade/"><meta property="og:image" content="https://ahk1515.github.io/AdT-arcade/images/griffon.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="images/icone-192.png"><link rel="apple-touch-icon" href="images/icone-180.png">
 <style>
@@ -18,33 +18,55 @@
 *{box-sizing:border-box;margin:0}
 body{background:#141510;color:#f6ead0;font:600 18px/1.4 "Saira Condensed","Arial Narrow",sans-serif}
 a{color:inherit}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* Un jeu = une scène plein écran, puis trois vraies images du jeu */
-.jeu{display:grid;background:#141510}
-.scene{position:relative;min-height:min(86vh,820px);min-height:min(86svh,820px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(20px,5vw,72px) clamp(28px,5vh,56px);background-size:cover;background-position:62% 45%}
-.scene::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,21,16,.92),rgba(20,21,16,.3) 40%,transparent 60%),linear-gradient(to bottom,rgba(20,21,16,.55),transparent 22%)}.scene>*{position:relative}
-h1{font-weight:800;font-size:26px;line-height:1}
-h2{font-weight:800;font-size:clamp(58px,11vw,128px);line-height:.84;text-shadow:0 2px 24px rgba(20,21,16,.45)}
-.jeu p{max-width:30em;margin:14px 0 20px;font-size:20px;line-height:1.35}
-.rang{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
-.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:19px 38px 20px;border-radius:3px;text-decoration:none}.cta:active{background:#fff}
-.vues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.vues figure{position:relative}.vues img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.vues figcaption{position:absolute;left:clamp(12px,2vw,24px);bottom:10px;font-weight:800;font-size:clamp(19px,2.2vw,28px);line-height:1.1;text-shadow:0 1px 3px #000,0 0 12px #000}
-@media(max-width:640px){.vues{grid-template-columns:1fr}.scene{background-position:70% 40%}}
-footer{padding:24px clamp(20px,5vw,72px) calc(28px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.5}footer p+p{margin-top:4px}
+h1{font-weight:800;font-size:26px;line-height:1}h2{font-weight:800;line-height:.88}
+/* Le menu : tous les jeux visibles d'un coup, un panneau par jeu */
+#menu{position:relative;min-height:100vh;min-height:100svh;display:grid}
+#menu h1{position:absolute;z-index:2;left:max(clamp(16px,2.4vw,40px),env(safe-area-inset-left,0px));top:calc(20px + env(safe-area-inset-top,0px));text-shadow:0 1px 10px #000;pointer-events:none}
+#jeux{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.jeu{position:relative;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;padding:72px clamp(16px,2.4vw,40px) calc(clamp(18px,4vh,44px) + env(safe-area-inset-bottom,0px))}
+.jeu:focus-visible{outline-offset:-6px}
+.jeu>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out}
+.jeu::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(to top,rgba(20,21,16,.95),rgba(20,21,16,.72) 32%,transparent 66%),linear-gradient(to bottom,rgba(20,21,16,.5),transparent 20%)}
+.jeu>div{position:relative;z-index:2;width:100%}
+.jeu h2{font-size:clamp(34px,4.8vw,84px);text-shadow:0 2px 20px rgba(20,21,16,.6)}
+.uni{white-space:nowrap}
+.jeu p{max-width:28em;margin:12px 0 18px;font-size:clamp(16px,1.35vw,20px);line-height:1.35}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:26px;line-height:1;padding:16px 32px 17px;border-radius:3px}.jeu:active .cta{background:#fff}
+@media(hover:hover){.jeu:hover>img{transform:scale(1.04)}.jeu:hover .cta{background:#fff}}
+@media(prefers-reduced-motion:reduce){.jeu>img{transition:none}}
+/* Téléphone couché : on garde l'essentiel */
+@media(max-height:480px) and (orientation:landscape){.jeu p{display:none}.jeu h2{margin-bottom:12px}.cta{font-size:22px;padding:12px 24px 13px}}
+/* Téléphone droit : les jeux s'empilent */
+@media(max-width:700px) and (orientation:portrait){#jeux{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:minmax(max-content,1fr)}.jeu{padding:54px 16px 16px}.jeu h2{font-size:40px}.jeu p{margin:6px 0 12px;font-size:16px;line-height:1.3}.cta{font-size:22px;padding:12px 26px 13px}}
+/* Vraies images de chaque jeu */
+.images{padding-top:clamp(28px,5vh,52px)}.images h2{font-size:clamp(28px,3.4vw,44px);padding:0 clamp(16px,2.4vw,40px) 14px}
+.vues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.vues img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.vues figcaption{padding:10px clamp(16px,2.4vw,40px) 0;line-height:1.2}
+@media(max-width:640px){.vues{grid-template-columns:1fr}}
+footer{padding:28px clamp(16px,2.4vw,40px) calc(28px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.5}footer p+p{margin-top:4px}
 </style>
 </head>
 <body>
-<main id="jeux"></main>
-<footer><p id="astuce">Sur téléphone, ajoutez cette page à l'écran d'accueil pour jouer en plein écran.</p><p>Projet indépendant et non officiel, gratuit et sans publicité. D'autres véhicules arrivent.</p><p>Modèle du Griffon : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, adapté pour le jeu.</p></footer>
+<main><div id="menu"><h1>AdT Arcade</h1><div id="jeux"></div></div><div id="images"></div></main>
+<footer><p id="astuce">Sur téléphone, ajoutez cette page à l'écran d'accueil pour jouer en plein écran.</p><p>Projet indépendant et non officiel, gratuit et sans publicité. D'autres jeux arrivent.</p><p>Modèle du Griffon (Griffon Arcade et Appui Feu) : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, adapté pour le jeu.</p></footer>
 <script>
 /* Pour ajouter un jeu : créer son dossier et ses images, puis ajouter un bloc ici. */
 const JEUX = [
-  { nom: 'Griffon Arcade', cle: 'griffon', niveaux: 6, lien: 'griffon/index.html', image: 'images/griffon.jpg',
-    texte: "Opération Crécerelle : six phases, de l'aube à la nuit noire. Au joystick, neutralisez les robots adverses et protégez les alliés qui avancent avec vous.",
+  { nom: 'Griffon Arcade', cle: 'griffon', niveaux: 6, lien: 'griffon/index.html', image: 'images/griffon.jpg', cadre: '62% 50%',
+    texte: "Tir à la tourelle. Neutralisez les robots adverses et protégez les alliés qui avancent avec vous, de l'aube à la nuit noire.",
     vues: [['images/jour.jpg', 'Vue de jour'], ['images/ir.jpg', 'Infrarouge'], ['images/il.jpg', 'Intensification de lumière']] },
+  { nom: 'Appui Feu', cle: 'appuifeu', niveaux: 6, lien: 'appui-feu/index.html', image: 'images/appui-feu.jpg', cadre: '92% 50%',
+    texte: "Observation et décision. Fantassin aux jumelles, identifiez ce qui arrive dans la vallée, puis demandez le moyen adapté.",
+    vues: [['images/appui-feu-jumelles.jpg', 'Identifier aux jumelles'], ['images/appui-feu-tigre.jpg', 'Demander le Tigre'], ['images/appui-feu-ir.jpg', 'Observer de nuit']] },
+  { nom: 'Leclerc Tout-terrain', cle: 'leclerc', niveaux: 6, lien: 'leclerc/index.html', image: 'images/leclerc.jpg', cadre: '50% 50%',
+    texte: "Conduite contre la montre. Lancez un char de 56 tonnes dans les fossés, la boue, le gué et les crêtes.",
+    vues: [['images/leclerc-mur.jpg', 'Franchissement'], ['images/leclerc-gue.jpg', 'Passage du gué'], ['images/leclerc-nuit.jpg', 'Raid de nuit']] },
 ];
-/* Progression déjà enregistrée sur cet appareil par le jeu. */
-function progression(j) { let n = 0; try { for (let i = 0; i < j.niveaux; i++) n += (JSON.parse(localStorage.getItem(j.cle + '-m' + i)) || {}).etoiles || 0; } catch { } return n ? `${n} chevrons sur ${j.niveaux * 3}` : ''; }
-document.getElementById('jeux').innerHTML = JEUX.map((j, i) => `<section class="jeu"><div class="scene" style="background-image:url(${j.image})">${i ? '<span></span>' : '<h1>AdT Arcade</h1>'}<div><h2>${j.nom}</h2><p>${j.texte}</p><div class="rang"><a class="cta" href="${j.lien}">Jouer</a><span>${progression(j)}</span></div></div></div><div class="vues">${j.vues.map(([s, t]) => `<figure><img src="${s}" alt="${t}" loading="lazy" width="1000" height="562"><figcaption>${t}</figcaption></figure>`).join('')}</div></section>`).join('');
+/* Progression déjà enregistrée sur cet appareil par chaque jeu : « etoiles », ou « n » pour Appui Feu. */
+function progression(j) { let n = 0; try { for (let i = 0; i < j.niveaux; i++) { const m = JSON.parse(localStorage.getItem(j.cle + '-m' + i)) || {}; n += m.etoiles || m.n || 0; } } catch { } return n ? `${n} chevrons sur ${j.niveaux * 3}` : ''; }
+const afficher = () => { document.getElementById('jeux').innerHTML = JEUX.map(j => `<a class="jeu" href="${j.lien}"><img src="${j.image}" alt="" style="object-position:${j.cadre}"><div><h2>${j.nom.replace(/\S+-\S+/, '<span class="uni">$&</span>')}</h2><p>${j.texte}</p><div class="rang"><span class="cta">Jouer</span><span>${progression(j)}</span></div></div></a>`).join(''); };
+afficher(); addEventListener('pageshow', e => { if (e.persisted) afficher(); });
+document.getElementById('images').innerHTML = JEUX.map(j => `<section class="images"><h2>${j.nom}</h2><div class="vues">${j.vues.map(([s, t]) => `<figure><img src="${s}" alt="${t}" loading="lazy" width="1000" height="562"><figcaption>${t}</figcaption></figure>`).join('')}</div></section>`).join('');
 if (matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches || navigator.standalone || !matchMedia('(pointer:coarse)').matches) document.getElementById('astuce').hidden = true;
 </script>
 </body>

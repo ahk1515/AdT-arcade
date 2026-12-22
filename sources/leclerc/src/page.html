@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Leclerc Tout-terrain</title>
+<meta name="claude:search" content="Jeu de conduite tout-terrain en 3D : piloter un char Leclerc sur six parcours contre la montre, avec fossés, murs, boue, gué, crêtes, tir en marche et raid de nuit. Se joue au clavier, à la manette ou au doigt sur téléphone. Simulateur de char, course d'obstacles, trial, rallye.">
+<meta name="description" content="Prenez les commandes d'un char Leclerc : fossés, murs, boue, gué, dévers et sauts, contre la montre.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leclerc">
+<style>
+/*POLICES*/
+:root{color-scheme:dark;--encre:#231e15;--sable:#f6ead0;--orange:#ff6a13;--fond:rgba(27,24,17,.68);--hg:env(safe-area-inset-left,0px);--hd:env(safe-area-inset-right,0px);--hh:env(safe-area-inset-top,0px);--hb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#141510}
+body{position:fixed;inset:0;font:600 18px/1.35 "Saira Condensed","Arial Narrow",sans-serif;color:var(--sable);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+/* La scène pivote d'un quart de tour quand le téléphone est tenu droit */
+#scene{position:absolute;inset:0;container-type:size;overflow:hidden}.tourne #scene{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+.tourne{--hg:env(safe-area-inset-top,0px)!important;--hd:env(safe-area-inset-bottom,0px)!important;--hh:0px!important;--hb:0px!important}
+#vue{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#noir{position:absolute;inset:0;background:#0b0c09;opacity:0;pointer-events:none;transition:opacity .28s}#noir.on{opacity:1}
+.ecran,.plein{display:none}
+[data-etat=accueil] #accueil,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]){display:flex}
+.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:19px 34px 20px;border-radius:3px}.cta:active{background:#fff}.cta:disabled{opacity:.6}
+.lien{min-height:44px;padding:8px 14px;font-size:18px;line-height:28px;border-radius:6px;background:rgba(35,30,21,.72);color:inherit;text-decoration:none}
+/* Accueil */
+#accueil{position:absolute;top:0;bottom:0;left:0;width:min(48cqw,620px);padding:calc(20px + var(--hh)) 28px calc(40px + var(--hb)) calc(clamp(20px,5cqw,72px) + var(--hg));flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:15px;background:linear-gradient(to right,rgba(27,24,17,.86),rgba(27,24,17,.56) 62%,transparent)}
+h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spacing:-.01em}
+#missions{display:flex;gap:7px;width:100%}#missions button{flex:0 1 58px;min-width:0;padding:0;width:58px;height:58px;border-radius:6px;background:rgba(35,30,21,.78);display:grid;place-content:center;justify-items:center;gap:3px}#missions b{font-size:24px;line-height:1;font-weight:800}#missions span{display:flex}#missions svg{width:12px;height:12px}#missions [aria-pressed=true]{background:var(--sable);color:var(--encre)}
+#missions svg path,#etoiles svg path{fill:currentColor;opacity:.28}#missions .pleine path,#etoiles .pleine path{fill:#e2a72c;opacity:1}
+#nomMission{font-weight:800;font-size:28px;line-height:1}#meteo{font-size:17px;color:#dcd6bd;margin-top:-9px}#texteMission{max-width:27em;font-size:20px;min-height:2.7em}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}#record{font-size:19px;font-variant-numeric:tabular-nums}
+.modes{font-size:16px;opacity:.92;max-width:40em}.credit{font-size:14px;opacity:.8;max-width:44em}
+.tact .souris,.modes .doigt{display:none}.tact .modes .doigt{display:inline}
+@container (max-height:480px){#accueil{gap:8px;padding-bottom:calc(16px + var(--hb));width:56cqw}h1{font-size:42px}h1 br{display:none}#missions button{width:50px;height:46px}#nomMission{font-size:23px}#texteMission{font-size:17px;line-height:1.2;min-height:2.4em}#meteo{font-size:15px;margin-top:-5px}.modes{font-size:15px;line-height:1.2}.credit{font-size:12.5px;line-height:1.2}#accueil .cta{font-size:24px;padding:13px 28px}}
+@container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;padding-top:120px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(27,24,17,.92),rgba(27,24,17,.66) 62%,transparent)}#accueil h1{position:fixed;left:calc(20px + var(--hg));top:calc(22px + var(--hh));font-size:clamp(50px,16cqw,84px);text-shadow:0 2px 18px rgba(20,18,12,.8)}}
+/* Tête haute */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s;--m:clamp(10px,2.4cqh,22px);--h:calc(var(--m) + var(--hh));--g:calc(var(--m) + var(--hg)*.75);--d:calc(var(--m) + var(--hd)*.75);--b:calc(var(--m) + var(--hb))}
+[data-etat=jeu] #hud,[data-etat=pause] #hud,[data-etat=compte] #hud{opacity:1;visibility:visible}
+#chrono{position:absolute;top:var(--h);left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.7)}
+#temps{display:block;font-weight:800;font-size:clamp(34px,8.6cqh,58px);line-height:.95;font-variant-numeric:tabular-nums}#objectif{font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}
+#ruban{position:relative;width:min(34cqw,420px);height:14px;margin:7px auto 0}#ruban::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:rgba(246,234,208,.32)}#ruban i{position:absolute;top:2px;width:3px;height:10px;margin-left:-1px;background:var(--sable);opacity:.85}#ruban b{position:absolute;top:-1px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid var(--orange);filter:drop-shadow(0 1px 2px #000)}#ruban u{position:absolute;left:0;top:5px;height:4px;border-radius:2px;background:var(--orange)}
+/* Annonce du chef de char */
+#annonce{position:absolute;top:var(--h);left:var(--g);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;max-width:min(32cqw,340px);padding:9px 15px 10px 11px;background:var(--fond);border-radius:6px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}#annonce.on{opacity:1;transform:none}
+#annonce svg{width:clamp(40px,11cqh,58px);height:clamp(40px,11cqh,58px);fill:none;stroke:var(--sable);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2}#annonce strong{font-weight:800;font-size:clamp(19px,4.6cqh,26px);line-height:1.02}#annonce small{font-size:clamp(14px,3.3cqh,17px);line-height:1.15}#annonce em{grid-column:1/-1;font-style:normal;font-size:clamp(15px,3.6cqh,19px);line-height:1.15;font-variant-numeric:tabular-nums;color:#ffd9ae}
+#carte{position:absolute;top:var(--h);right:var(--d);width:clamp(84px,24cqh,138px);height:clamp(84px,24cqh,138px);border-radius:50%;background:var(--fond)}
+.outil{position:absolute;pointer-events:auto;width:48px;height:48px;border-radius:7px;background:var(--fond);display:grid;place-items:center;touch-action:none}.outil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.outil:active{background:rgba(246,234,208,.35)}
+#pause{right:calc(var(--d) + clamp(84px,24cqh,138px) + 10px);top:var(--h)}#bVue{right:calc(var(--d) + clamp(84px,24cqh,138px) + 10px);top:calc(var(--h) + 55px)}#bRemise{right:calc(var(--d) + clamp(84px,24cqh,138px) + 65px);top:var(--h)}
+/* Vitesse */
+#compteur{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--b);display:flex;align-items:baseline;gap:7px;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.75)}#kmh{font-weight:800;font-size:clamp(54px,15cqh,92px);line-height:.8;min-width:1.05em;text-align:right;font-variant-numeric:tabular-nums}#compteur span{font-size:19px}#compteur.trop #kmh{color:#ffa25e}
+#compteur small{position:absolute;left:0;right:0;bottom:calc(100% + 8px);text-align:center;font-size:17px;line-height:1.1;white-space:nowrap}
+/* Messages au centre */
+#grand{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:800;font-size:clamp(84px,30cqh,190px);line-height:1;opacity:0;text-shadow:0 4px 30px rgba(20,18,12,.6)}#grand.go{animation:grand .95s ease-out}#grand.mot{font-size:clamp(54px,17cqh,110px)}@keyframes grand{0%{opacity:0;transform:scale(1.35)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+#avis{position:absolute;left:0;right:0;top:calc(var(--h) + clamp(88px,25cqh,150px));display:grid;justify-items:center;gap:5px}#avis p{padding:3px 14px 4px;border-radius:4px;background:var(--fond);font-size:clamp(17px,4.4cqh,24px);line-height:1.2;animation:avis 2.3s forwards}#avis p.mal{background:#b23a14;color:#fff}#avis p.bien{background:#e9e4d2;color:#1a1c16}#avis b{font-weight:800}@keyframes avis{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+#secousse{position:absolute;inset:0;box-shadow:inset 0 0 120px 20px rgba(178,58,20,.75);opacity:0}#secousse.go{animation:sec .6s}@keyframes sec{0%{opacity:1}}
+#viseur{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px;opacity:0;transition:opacity .2s;fill:none;stroke:var(--sable);stroke-width:2.5;filter:drop-shadow(0 0 2px #000)}#viseur.on{opacity:.9}#viseur.pret{stroke:var(--orange);stroke-width:4;opacity:1}
+/* Commandes tactiles */
+#tactile{display:none}.tact #tactile{display:block}
+#zoneM{position:absolute;left:0;bottom:0;width:44cqw;height:68cqh;pointer-events:auto;touch-action:none}
+#manche{position:absolute;left:calc(var(--g) + 10px);bottom:calc(var(--b) + 8px);width:clamp(120px,40cqh,190px);height:clamp(120px,40cqh,190px);border-radius:50%;background:radial-gradient(circle,rgba(20,18,12,.5) 60%,rgba(20,18,12,.28));box-shadow:0 0 0 1.5px rgba(246,234,208,.45);opacity:.8}#manche.tenu{opacity:1}#manche::before,#manche::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border:3px solid var(--sable);border-width:0 0 3px 3px;opacity:.75}#manche::before{left:13px;transform:rotate(45deg)}#manche::after{right:13px;transform:rotate(-135deg)}
+#tige{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#8b8b78,#45463a 48%,#1c1d16);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 3px #5d5f50;will-change:transform}
+#zoneP{position:absolute;right:0;bottom:0;width:46cqw;height:62cqh;pointer-events:auto;touch-action:none}
+.pedale{position:absolute;bottom:calc(var(--b) + 8px);width:clamp(84px,27cqh,128px);height:clamp(116px,40cqh,190px);border-radius:12px;background:rgba(20,18,12,.55) repeating-linear-gradient(rgba(246,234,208,.13) 0 4px,transparent 4px 14px);box-shadow:0 0 0 1.5px rgba(246,234,208,.5);display:grid;place-items:end center;padding-bottom:12px;font-weight:800;font-size:clamp(18px,5cqh,25px);line-height:1}
+.pedale span{text-align:center}.pedale small{display:block;font-size:.62em;font-weight:600}.pedale.on{background-color:rgba(246,234,208,.42);transform:translateY(4px)}#pGaz{right:calc(var(--d) + 8px)}#pFrein{right:calc(var(--d) + 20px + clamp(84px,27cqh,128px));height:clamp(94px,31cqh,150px)}
+#feu{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;width:clamp(74px,21cqh,104px);height:clamp(74px,21cqh,104px);background:radial-gradient(circle at 40% 30%,#e4684c,#b02a14 50%,#6e1408);color:#fff;font-weight:800;font-size:clamp(20px,5.4cqh,28px);box-shadow:0 0 0 4px rgba(20,18,12,.75),0 5px 14px rgba(0,0,0,.6);right:calc(var(--d) + 34px + 2*clamp(84px,27cqh,128px));bottom:calc(var(--b) + 12px);transition:filter .2s,opacity .2s}#feu.vide{filter:grayscale(.75) brightness(.75);opacity:.75}
+.tact #compteur{left:46%}html:not(.tact) #feu{right:calc(var(--d) + 8px);bottom:calc(var(--b) + 8px)}
+/* Pause, fin, réglages */
+.plein{position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:calc(16px + var(--hh)) 22px calc(16px + var(--hb));background:rgba(27,24,17,.8)}.plein h2{font-weight:800;font-size:44px;line-height:1}.plein .rang{justify-content:center;margin-top:6px}
+#final{font-weight:800;font-size:clamp(72px,24cqh,150px);line-height:.86;font-variant-numeric:tabular-nums}#mention{font-size:22px;color:#ffc48f}#etoiles{display:flex;gap:8px}#etoiles svg{width:44px;height:44px}
+#bilan{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;margin:2px 0}#bilan div{display:flex;flex-direction:column-reverse}#bilan dt{font-size:15px;opacity:.85;line-height:1.15}#bilan dd{margin:0;font-weight:800;font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums}
+#panneau p{max-width:30em}
+@container (max-height:480px){.plein{gap:8px}.plein h2{font-size:30px}#etoiles svg{width:28px;height:28px}.plein .cta{font-size:22px;padding:12px 24px 13px}#mention{font-size:18px}#bilan dd{font-size:23px}#bilan dt{font-size:14px}}
+@container (max-aspect-ratio:1/1){#annonce{top:calc(var(--h) + 92px);max-width:64cqw}#ruban{width:44cqw}#avis{top:calc(var(--h) + 210px)}}
+#charge{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;background:#141510;z-index:6}[data-etat=charge] #charge{display:grid}#charge b{font-weight:800;font-size:44px;line-height:1}#charge i{display:block;width:220px;height:4px;margin-top:10px;background:#34362e;border-radius:2px;overflow:hidden}#charge u{display:block;height:100%;width:0;background:var(--orange)}
+@media(prefers-reduced-motion:reduce){#grand.go,#avis p{animation-timing-function:step-end}#secousse.go{animation:none}}
+</style>
+</head>
+<body data-etat="charge">
+<div id="scene">
+<canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
+<div id="hud">
+  <div id="secousse"></div>
+  <svg id="viseur" viewBox="0 0 84 84" aria-hidden="true"><path d="M6 24V6h18M60 6h18v18M78 60v18H60M24 78H6V60"/><path d="M42 34v16M34 42h16"/></svg>
+  <div id="annonce" role="status"><svg id="aIcone" viewBox="0 0 48 48" aria-hidden="true"></svg><strong id="aNom"></strong><small id="aConseil"></small><em id="aVitesse"></em></div>
+  <div id="chrono"><b id="temps">0:00,0</b><span id="objectif"></span><div id="ruban" aria-hidden="true"></div></div>
+  <canvas id="carte" width="276" height="276" aria-hidden="true"></canvas>
+  <div id="avis" role="status"></div>
+  <div id="grand" role="status"></div>
+  <div id="compteur"><small id="etatChar"></small><b id="kmh">0</b><span>km/h</span></div>
+  <div id="tactile">
+    <div id="zoneM" aria-label="Direction"><div id="manche"><div id="tige"></div></div></div>
+    <div id="zoneP"><div class="pedale" id="pFrein"><span>Frein<small>puis arrière</small></span></div><div class="pedale" id="pGaz">Gaz</div></div>
+  </div>
+  <button id="feu" class="vide" aria-label="Tirer" hidden>Feu</button>
+  <button class="outil" id="bRemise" aria-label="Remettre le char en piste"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9.500 1L6 4l3.500 3.500"/></svg></button>
+  <button class="outil" id="bVue" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M3 7.500h11v9H3zM14 11l6-3.500v9L14 13"/></svg></button>
+  <button class="outil" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</div>
+
+<main id="accueil" class="ecran">
+  <h1>Leclerc <br>Tout-terrain</h1>
+  <div id="missions" role="group" aria-label="Choix du parcours"></div>
+  <p id="nomMission"></p><p id="meteo"></p><p id="texteMission"></p>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <p class="modes"><span class="souris">Flèches ou ZQSD pour conduire. Espace : frein. F : tir. C : vue. R : remise en piste. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : direction à gauche, pédales à droite.</span></p>
+  <p class="credit">Projet indépendant et non officiel. Modèle 3D, terrains et sons créés pour ce jeu.</p>
+</main>
+<div id="noir"></div>
+<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien fant"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien fant"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><dl id="bilan"></dl><div class="rang"><button class="cta" id="suivante">Parcours suivant</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
+<div id="charge" role="status"><b>Leclerc Tout-terrain</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
+</div>
+<script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('tact')</script>
+<!--SCRIPTS-->
+</body>
+</html>
