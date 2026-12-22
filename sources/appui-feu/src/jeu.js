@@ -2,28 +2,28 @@
 function lancerJeu() {
   const T = THREE, $ = id => document.getElementById(id), rad = Math.PI / 180, borne = (v, a, b) => Math.min(b, Math.max(a, v)), doux = t => t * t * (3 - 2 * t), ecart = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   const tactile = matchMedia('(pointer:coarse)').matches, calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const qualite = tactile ? { ombre: 1024, arbres: 2200, herbe: 2600, dpr: 2, maille: 26, carte: 2048 } : { ombre: 2048, arbres: 3600, herbe: 5200, dpr: 2, maille: 20, carte: 2048 };
+  const qualite = tactile ? { ombre: 1024, arbres: 2400, herbe: 2600, touffes: 7000, dpr: 2, maille: 26, carte: 2048, riche: false } : { ombre: 2048, arbres: 4200, herbe: 5200, touffes: 17000, dpr: 2, maille: 20, carte: 4096, riche: true };
   const souvenir = { lire(k) { try { return localStorage.getItem('appuifeu-' + k); } catch { return null; } }, ecrire(k, v) { try { localStorage.setItem('appuifeu-' + k, v); } catch { } } };
   const vue = $('vue'); let rendu; try { rendu = new T.WebGLRenderer({ canvas: vue, antialias: true, powerPreference: 'high-performance' }); } catch { document.body.dataset.etat = 'panne'; return; }
-  let post = null, post2 = null; try { post = creerDeveloppement(rendu); post2 = creerDeveloppement(rendu); } catch { }
+  let post = null, post2 = null; try { post = creerOptique(rendu, qualite.riche); post2 = creerOptique(rendu, false); } catch { }
   let dpr = Math.min(devicePixelRatio || 1, qualite.dpr); rendu.toneMapping = T.ACESFilmicToneMapping; rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.PCFShadowMap; rendu.shadowMap.autoUpdate = false;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(44, 1, .2, 7500), camR = new T.PerspectiveCamera(42, 1.6, .2, 7500);
-  degagerLieux(); const decor = Terrain.construire(scene, qualite), h = Terrain.hauteur, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-  const pm = new T.PMREMGenerator(rendu), refl = pm.fromEquirectangular(decor.cielTex).texture; pm.dispose(); Acteurs.reflets(refl); Engins.reflets(refl); const griffon = creerVehicule(FICHE_GRIFFON, refl);
-  const S = creerSignaux(scene, souvenir), Son = S.Son;
+  degagerLieux(); const decor = Terrain.construire(scene, qualite, rendu), h = Terrain.hauteur, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const griffon = creerVehicule(FICHE_GRIFFON, Atmosphere.ciel(rendu, 'jour', qualite.riche).reflets), reflechir = r => { Acteurs.reflets(r); Engins.reflets(r); const m = griffon.racine.children[0].material; m.envMap = r; m.needsUpdate = true; };
+  const S = creerSignaux(scene, souvenir), Son = S.Son, P = creerPoussiere(scene, qualite.riche ? 110 : 60);
 
   /* ---------- Mise en place ---------- */
   const up = V(0, 1, 0), n1 = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion();
   /* Pose un engin au sol, incliné comme le terrain. */
-  function poser(g, x, z, cap, e = 2) { n1.set(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize(); g.position.set(x, h(x, z), z); g.quaternion.copy(q1.setFromUnitVectors(up, n1)).multiply(q2.setFromAxisAngle(up, cap)); return g; }
-  const OEIL = V(0, h(0, 0) + 1.35, 0), moi = Acteurs.pieton(0), binome = Acteurs.pieton(1);
-  [[moi, 0, 0], [binome, -1.9, -.6]].forEach(([s, x, z]) => { s.g.position.set(x, h(x, z), z); Engins.genou(s); scene.add(s.g); });
+  function poser(g, x, z, cap, e = 2) { n1.set(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize(); g.position.set(x, h(x, z), z); g.quaternion.copy(q1.setFromUnitVectors(up, n1)).multiply(q2.setFromAxisAngle(up, cap)); (g.userData.q0 ??= new T.Quaternion()).copy(g.quaternion); return g; }
+  const OEIL = V(0, h(0, 0) + 1.35, 0), moi = { g: Engins.soldat('jumelles', 1) }, binome = { g: Engins.soldat('fusil') };
+  [[moi, 0, 0, .05], [binome, -2.1, 2.6, .3]].forEach(([s, x, z, a]) => { s.g.position.set(x, h(x, z) - .02, z); s.g.rotation.y = a; scene.add(s.g); });
   const amis = {
     mortier: poser(Engins.mepac(griffon), -62, -46, Math.PI), artillerie: poser(Engins.caesar(), 52, -58, 0), char: Engins.leclerc(), missile: poser(Engins.akeron(), -9, 5, 0), helico: Engins.tigre(), drone: Engins.drone()
   }; Object.values(amis).forEach(g => scene.add(g)); const second = poser(Engins.caesar(), 74, -66, .06); scene.add(second);
   const BASE_CHAR = [232, 128], TIR_CHAR = [150, 285], BASE_TIGRE = V(118, h(118, -84), -84); let avChar = 0, butChar = 0, capCible = Math.PI;
   function placerChar() { const k = doux(avChar), x = BASE_CHAR[0] + (TIR_CHAR[0] - BASE_CHAR[0]) * k, z = BASE_CHAR[1] + (TIR_CHAR[1] - BASE_CHAR[1]) * k; poser(amis.char, x, z, Math.atan2(TIR_CHAR[0] - BASE_CHAR[0], TIR_CHAR[1] - BASE_CHAR[1]) + (avChar > .85 ? (avChar - .85) * 2.6 : 0), 3); }
-  { const [x, z] = POSTE_AMI, a = Engins.abri(); poser(a, x, z, 0); scene.add(a); for (let i = 0; i < 4; i++) { const s = Acteurs.pieton(i + 2); s.g.position.set(x - 3 + i * 2, h(x - 3 + i * 2, z + 1), z + 1 - Math.abs(i - 1.5)); Engins.genou(s); scene.add(s.g); } const g = griffon.allie(); poser(g, x + 26, z - 12, .1); scene.add(g); }
+  { const [x, z] = POSTE_AMI, a = Engins.abri(); poser(a, x, z, 0); scene.add(a); for (let i = 0; i < 4; i++) { const s = Engins.soldat('fusil', i === 2); s.position.set(x - 3 + i * 2, h(x - 3 + i * 2, z + 1), z + 1 - Math.abs(i - 1.5)); s.rotation.y = (i - 1.5) * -.2; scene.add(s); } const g = griffon.allie(); poser(g, x + 26, z - 12, .1); scene.add(g); }
 
   /* ---------- État ---------- */
   let etat = 'charge', enPause = false, mission = borne(+souvenir.lire('mission') || 0, 0, MISSIONS.length - 1), M = MISSIONS[mission], temps = 0, horloge = 0, no = 0;
@@ -39,7 +39,7 @@ function lancerJeu() {
   function avis(titre, txt, cl, d = 7) { const a = $('avis'); a.className = 'on ' + cl; a.innerHTML = ''; if (titre) { const b = document.createElement('b'); b.textContent = titre; a.append(b); } a.append(txt); avisT = d; }
 
   /* ---------- Lumière et infrarouge ---------- */
-  let ambi = ''; function lumiere(a) { if (a === ambi) return; ambi = a; const c = a === 'IR'; decor.ambiance(a); Acteurs.chaleur(c); Engins.nuit(a === 'nuit'); Engins.chaleur(c); griffon.chaleur(c); Acteurs.nuit(a === 'nuit'); if (!c) griffon.nuit(a === 'nuit'); }
+  let ambi = ''; function lumiere(a) { if (a === ambi) return; ambi = a; const c = a === 'IR', r = decor.ambiance(a, M.lumiere); if (r) reflechir(r); Acteurs.chaleur(c); Engins.nuit(a === 'nuit'); Engins.chaleur(c); griffon.chaleur(c); Acteurs.nuit(a === 'nuit'); if (!c) griffon.nuit(a === 'nuit'); }
   const ambiance = () => etat === 'jeu' || etat === 'fin' ? ir ? 'IR' : M.lumiere : M.lumiere === 'nuit' ? 'soir' : M.lumiere;
   function infrarouge(v) { ir = v; $('bIr').setAttribute('aria-pressed', v); Son.optique(); }
   function jumelles(v) { if (v !== jum) Son.optique(); jum = v; $('hud').classList.toggle('jum', v); $('bJum').setAttribute('aria-pressed', v); if (!v) prog = 0; }
@@ -91,9 +91,22 @@ function lancerJeu() {
   /* ---------- Retour image ---------- */
   let retourC = null, droneSur = null, grand = false; const rc = V();
   const montrer = (txt, d, cadre) => { retourC = { txt, t: d, cadre }; };
+  /* Plusieurs plans à la suite : [durée, cadrage]. Le dernier dure jusqu'au bout. */
+  const monter = (txt, d, plans) => montrer(txt, d, () => { let t = d - retourC.t, i = 0; while (i < plans.length - 1 && t > plans[i][0]) t -= plans[i++][0]; plans[i][1](t); });
+  /* Caméra attachée à un engin : position et visée données dans son repère. */
+  const pA = V(), pB = V(), attache = (g, a, b, derive = [0, 0, 0]) => t => { pA.set(a[0] + derive[0] * t, a[1] + derive[1] * t, a[2] + derive[2] * t).applyQuaternion(g.quaternion).add(g.position); pA.y = Math.max(pA.y, h(pA.x, pA.z) + .35); pB.set(...b).applyQuaternion(g.quaternion).add(g.position); camR.position.copy(pA); camR.lookAt(pB); };
+  /* Recul : le tube part en arrière puis revient, la caisse se balance. */
+  let tremble = 0, bouge = 0; const pieces = new Map(); function reculer(g, course, balance) { pieces.set(g, { t: 0, course, balance }); tremble = 1; bouge = Math.max(bouge, 1 / (1 + g.position.distanceTo(OEIL) / 60)); }
+  const EX = V(1, 0, 0), qR = new T.Quaternion(), dR = V(); function animerReculs(dt) {
+    for (const [g, r] of pieces) { r.t += dt; const u = g.userData, c = u.canon; u.p0 ??= c.position.clone(); const k = r.t < .07 ? r.t / .07 : Math.max(0, 1 - (r.t - .07) / .95), a = Math.exp(-r.t * 3.2) * Math.sin(r.t * 13) * r.balance; c.position.copy(u.p0).add(dR.set(0, 0, -r.course * k * k).applyQuaternion(c.quaternion)); if (u.q0) g.quaternion.copy(u.q0).multiply(qR.setFromAxisAngle(EX, -a)); if (r.t > 1.6) { c.position.copy(u.p0); if (u.q0) g.quaternion.copy(u.q0); pieces.delete(g); } }
+    tremble *= Math.exp(-dt * 5); bouge *= Math.exp(-dt * 3.5); if (tremble < .002) tremble = 0;
+  }
+  /* Pointage en hauteur : les tubes sont couchés au repos et se dressent à la demande. */
+  const HAUSSE = { mortier: [-.35, -1.08], artillerie: [-.13, -.80] }, hausse = { mortier: 0, artillerie: 0 }, butHausse = { mortier: 0, artillerie: 0 };
+  function pointer(dt) { for (const m in HAUSSE) { hausse[m] += borne(butHausse[m] - hausse[m], -dt * .35, dt * .85); const a = HAUSSE[m][0] + (HAUSSE[m][1] - HAUSSE[m][0]) * doux(hausse[m]); for (const g of m === 'mortier' ? [amis.mortier] : [amis.artillerie, second]) g.userData.canon.rotation.x = a; } }
   const fixe = (g, a, d, ht, y = 1.6) => () => { rc.copy(g.position); rc.y += y; camR.position.set(rc.x + Math.sin(a) * d, rc.y + ht, rc.z + Math.cos(a) * d); camR.lookAt(rc); };
   const rayonDrone = c => ({ batterie: 82, depot: 42, char: 42, convoi: 48 }[c.nature] || 34);
-  function survol() { const c = droneSur.c, a = horloge * .13; r = rayonDrone(c); camR.position.set(c.pos.x + Math.sin(a) * r, c.pos.y + r * .9, c.pos.z + Math.cos(a) * r); camR.lookAt(c.pos); }
+  function survol() { const c = droneSur.c, a = horloge * .13, r = rayonDrone(c); camR.position.set(c.pos.x + Math.sin(a) * r, c.pos.y + r * .9, c.pos.z + Math.cos(a) * r); camR.lookAt(c.pos); }
 
   /* ---------- Demandes ---------- */
   function refuser(m, txt) { flash($('b-' + m), 'refus'); Son.refus(); avis('', txt, '', 4); }
@@ -124,30 +137,42 @@ function lancerJeu() {
   const cloche = (a, b, haut) => (k, o) => { o.lerpVectors(a, b, k); o.y += Math.sin(k * Math.PI) * haut; };
   function salve(c, v, k, m, nb, ecartement, R, d) {
     const ou = c.pos.clone(), tubes = m === 'mortier' ? [amis.mortier] : [amis.artillerie, second];
-    for (let i = 0; i < nb; i++) { const t = d + i * .4, a = i * 2.4, r = ecartement * Math.sqrt((i + .3) / nb), p = V(ou.x + Math.cos(a) * r, 0, ou.z + Math.sin(a) * r); p.y = h(p.x, p.z); plus(Math.max(0, t - 2.2), () => S.point(1.4, 2.2, cloche(V(p.x * .55, 230, p.z * .55), p, 60), () => { S.rond(p, R); Son.impact(); })); plus(1 + i * .45, () => { const g = tubes[i % tubes.length]; S.rond(g.position, 4); }); if (i < k) plus(t + .1, () => neutraliser(c)); }
-    const g = tubes[0]; montrer(m === 'mortier' ? 'Mortier de 120 mm : tir en cloche' : 'CAESAR de 155 mm : tir lointain', Math.min(5, d), fixe(g, m === 'mortier' ? 2.5 : 2.3, m === 'mortier' ? 14 : 21, 3)); plus(d + nb * .4 + .5, () => conclure(c, m, v));
+    for (let i = 0; i < nb; i++) { const t = d + i * .4, a = i * 2.4, r = ecartement * Math.sqrt((i + .3) / nb), p = V(ou.x + Math.cos(a) * r, 0, ou.z + Math.sin(a) * r); p.y = h(p.x, p.z); plus(Math.max(0, t - 2.2), () => S.point(1.4, 2.2, cloche(V(p.x * .55, 230, p.z * .55), p, 60), () => { S.rond(p, R); Son.impact(); })); plus(1.5 + i * .55, () => { const g = tubes[i % tubes.length]; S.rond(g.userData.bouche.getWorldPosition(V()), m === 'mortier' ? 2.2 : 4); reculer(g, m === 'mortier' ? .32 : 1.05, m === 'mortier' ? .02 : .016); for (let j = 0; j < 7; j++) { const a = j * .9 + i; P.lever(g.position.x + Math.sin(a) * 3.2, g.position.y, g.position.z + Math.cos(a) * 3.8, 2.2, 1.6, Math.sin(a) * 2.4, Math.cos(a) * 2.4, .32); } }); if (i < k) plus(t + .1, () => neutraliser(c)); }
+    const g = tubes[0]; butHausse[m] = 1; plus(d + 4, () => { butHausse[m] = 0; });
+    if (m === 'mortier') monter('Mortier de 120 mm : tir en cloche', Math.min(6.5, d), [[2.1, attache(g, [5.2, 2.2, -6.4], [0, 3, -1.8], [-.25, .1, 0])], [2.2, attache(g, [-3.1, 4.6, -5.2], [0, 3.6, -2.0], [.15, .1, .15])], [9, attache(g, [9, 1.2, 4], [0, 4, -2], [-.3, .15, -.3])]]);
+    else monter('CAESAR de 155 mm : tir lointain', Math.min(7.5, d), [[1.7, attache(g, [6.2, 1.5, -6.4], [0, 3.3, -1.2], [-.35, .1, .2])], [2.2, attache(g, [-6.5, 1.1, 8.5], [0, 4.2, -1.0], [.2, .15, -.4])], [9, attache(g, [15, 3.2, -3], [6, 4, .5], [-.5, .25, .6])]]); plus(d + nb * .4 + .5, () => conclure(c, m, v));
   }
   const ACTIONS = {
     mortier: (c, v, k) => salve(c, v, k, 'mortier', 6, 22, 13, MOYENS.mortier.delai), artillerie: (c, v, k) => salve(c, v, k, 'artillerie', 10, 46, 21, MOYENS.artillerie.delai),
     char(c, v, k) {
-      const d = MOYENS.char.delai, g = amis.char; butChar = 1; montrer('Char Leclerc : tir direct', d + 5, () => { rc.copy(g.position); rc.y += 2; camR.position.set(rc.x + 9, rc.y + 3.6, rc.z - 13); camR.lookAt(rc.x - 1, rc.y + .4, rc.z + 6); }); plus(d * .6, () => { capCible = null; });
-      const but = V(), tir = () => { const b = g.getObjectByName('bouche').getWorldPosition(V()); const u = vivants(c)[0]; but.set(u ? u.x : c.pos.x, 0, u ? u.z : c.pos.z); but.y = h(but.x, but.z) + 2; S.rond(b, 4); S.point(1, .4, (q, o) => o.lerpVectors(b, but, q), () => neutraliser(c)); Son.impact(); };
+      const d = MOYENS.char.delai, g = amis.char; butChar = 1; monter('Char Leclerc : tir direct', d + 5, [[2.6, attache(g, [4.4, 1.3, 10.5], [0, 1.5, .5], [-.2, .05, -.5])], [d - 3.6, attache(g, [-5.2, 1.5, -6.5], [.4, 1.6, 5], [.25, .05, .6])], [9, attache(g, [3.4, 2.5, -7.8], [-.6, 1.9, 12], [-.12, .04, .1])]]); plus(d * .6, () => { capCible = null; });
+      const but = V(), tir = () => { const b = g.getObjectByName('bouche').getWorldPosition(V()); const u = vivants(c)[0]; but.set(u ? u.x : c.pos.x, 0, u ? u.z : c.pos.z); but.y = h(but.x, but.z) + 2; S.rond(b, 4); reculer(g, .5, .028); for (let j = 0; j < 9; j++) { const a = j * .7; P.lever(g.position.x + Math.sin(a) * 3.4, g.position.y, g.position.z + Math.cos(a) * 4, 2.4, 1.8, Math.sin(a) * 3, Math.cos(a) * 3, .4); } S.point(1, .4, (q, o) => o.lerpVectors(b, but, q), () => neutraliser(c)); Son.impact(); };
       if (v.note === 1 && c.d.embusque) plus(d - .8, () => { S.rond(V(TIR_CHAR[0] + 5, 0, TIR_CHAR[1] + 6), 9, '#ff7a4d'); radio('Leclerc pris à partie, je riposte !', 1); moyens.char.t += 10; moyens.char.total += 10; }); if (!v.note) plus(d, () => radio('Ici Leclerc, aucun visuel sur l’objectif.', 1));
       for (let i = 0; i < k; i++) plus(d + i * 1.5, tir); const fin = d + Math.max(0, k - 1) * 1.5 + 1; plus(fin, () => conclure(c, 'char', v)); plus(fin + 2, () => { butChar = 0; capCible = 0; }); chasse = c;
     },
     missile(c, v, k) {
-      const d = MOYENS.missile.delai, g = amis.missile, a = g.getObjectByName('bouche').getWorldPosition(V()); montrer('Missile Akeron MP : servants', d, fixe(g, 2.7, 6.5, 1.6, .9));
-      plus(d, () => { S.rond(a, 2.5); if (!k) return plus(.8, () => conclure(c, 'missile', v)); const u = vivants(c)[0]; if (!u) return conclure(c, 'missile', v); const b = V(u.x, h(u.x, u.z) + 2, u.z), L = a.distanceTo(b), t = L / 260, pos = V(), avant = V(), ch = (q, o) => { b.set(u.x, h(u.x, u.z) + 2, u.z); o.lerpVectors(a, b, q); o.y += Math.sin(Math.pow(q, 1.35) * Math.PI) * (30 + L * .07); }; S.point(.8, t, ch, () => { neutraliser(c); conclure(c, 'missile', v); });
-        montrer('Missile Akeron MP : en vol', t + 1.5, () => { const q = borne(1 - (retourC.t - 1.5) / t, 0, 1); ch(q, pos); ch(Math.max(0, q - 26 / L), avant); camR.position.copy(avant); camR.position.y += 3; camR.lookAt(q > .97 ? b : pos); }); });
+      const d = MOYENS.missile.delai, g = amis.missile, a = g.getObjectByName('bouche').getWorldPosition(V()); monter('Missile Akeron MP : servants', d, [[d * .55, attache(g, [-2.3, 1.15, 1.9], [.1, .85, -.2], [.12, 0, .1])], [9, attache(g, [1.5, 1.5, -3.2], [-.1, 1.0, 3], [-.1, .02, .12])]]);
+      plus(d, () => { S.rond(a, 2.5); if (!k) return plus(.8, () => conclure(c, 'missile', v)); const u = vivants(c)[0]; if (!u) return conclure(c, 'missile', v); const b = V(u.x, h(u.x, u.z) + 2, u.z), L = a.distanceTo(b), t = L / 260, pos = V(), avant = V(), ch = (q, o) => { b.set(u.x, h(u.x, u.z) + 2, u.z); o.lerpVectors(a, b, q); o.y += Math.sin(Math.pow(q, 1.35) * Math.PI) * (30 + L * .07); }; tirMissile = { ch, t: 0, d: t }; S.point(.45, t, ch, () => { neutraliser(c); conclure(c, 'missile', v); });
+        montrer('Missile Akeron MP : en vol', t + 1.5, () => { const q = borne(1 - (retourC.t - 1.5) / t, 0, 1); const fin = 1 - 34 / L, s = Math.min(q, fin); ch(Math.max(0, s - 7.5 / L), avant); camR.position.copy(avant); camR.position.y += 1.1; camR.position.x += .8; ch(Math.min(1, s + 60 / L), avant); camR.lookAt(avant.lerp(b, borne((s - fin * .85) / (fin * .15), 0, 1))); }); });
     },
     helico(c, v, k) {
       const d = MOYENS.helico.delai, g = amis.helico, dist = distance(c), a = Math.max(.12, 1 - 620 / dist), p0 = V(150, h(150, -260) + 34, -260), p1 = V(c.pos.x * a - c.pos.z / dist * 70, 0, c.pos.z * a + c.pos.x / dist * 70); p1.y = Math.max(h(p1.x, p1.z), 20) + 58; vol = { p0, p1, p2: V(p1.x - 420, p1.y + 40, p1.z - 700), t: 0, d, c, phase: 'aller' };
-      montrer('Hélicoptère Tigre', d + 5, () => { rc.copy(g.position); rc.y += 2.4; const r = g.rotation.y; camR.position.set(rc.x - Math.sin(r + .5) * 21, rc.y + 5, rc.z - Math.cos(r + .5) * 21); camR.lookAt(rc.x + Math.sin(r) * 10, rc.y - 1, rc.z + Math.cos(r) * 10); });
+      monter('Hélicoptère Tigre', d + 5, [[2.6, attache(g, [7.5, .2, 13], [0, 2, 0], [-.6, .3, -1.6])], [d - 4, attache(g, [-9, 3.2, -13], [0, 2, 6], [.5, .1, .4])], [9, attache(g, [4.5, 4.6, -15], [0, .5, 22], [-.25, .1, 0])]]);
       if (v.note < 0) { const s = contacts.find(o => o.actif && o.nature === 'solair') || c; plus(d * .72, () => { radio('Tigre : départ missile, je romps !', 1); const o0 = V(s.pos.x, s.pos.y + 3, s.pos.z), p = V(); S.point(1.6, 2, (q, o) => { p.copy(g.position); p.y -= 24 * q; o.lerpVectors(o0, p, q); }, () => S.rond(p, 12, '#ff7a4d')); vol.phase = 'retour'; vol.t = 0; vol.dep = g.position.clone(); }); return plus(d * .72 + 2.3, () => conclure(c, 'helico', v)); }
       for (let i = 0; i < k; i++) plus(d + .3 + i, () => { const b = g.getObjectByName('bouche').getWorldPosition(V()), u = vivants(c)[0]; if (!u) return; const o0 = b.clone(); S.point(.8, .9, (q, o) => o.lerpVectors(o0, V(u.x, h(u.x, u.z) + 2, u.z), q), () => neutraliser(c)); });
       const f = d + .3 + Math.max(0, k - 1) + 1.2; plus(f, () => conclure(c, 'helico', v)); plus(f + .6, () => { vol.phase = 'retour'; vol.t = 0; vol.dep = g.position.clone(); });
     }
   };
+  /* Le missile en vol, vu par la caméra qui le suit. */
+  let tirMissile = null; const engin = Engins.missile(); engin.visible = false; scene.add(engin); const mA = V(), mB = V();
+  function animerMissile(dt) { const f = tirMissile; engin.visible = !!f; if (!f) return; f.t += dt; const k = f.t / f.d; if (k >= 1) { tirMissile = null; engin.visible = false; return; } f.ch(k, mA); f.ch(Math.min(1, k + .004), mB); engin.position.copy(mA); engin.lookAt(mB); engin.rotateZ(horloge * 5); }
+  /* Traînée de poussière derrière ce qui roule. */
+  let grainP = 0; function soulever(dt) {
+    P.clarte(ambi === 'IR' ? .25 : ambi === 'nuit' || ambi === 'soir' ? .06 : 1); P.animer(dt); grainP += dt; if (grainP < .11) return; grainP = 0;
+    for (const c of contacts) if (c.d.voie && mobile(c)) for (const u of c.unites) if (u.vivant) { const a = u.g.position, v = V(0, 0, -3.6 * u.g.scale.x).applyQuaternion(u.g.quaternion); if (Math.random() < .75) P.lever(a.x + v.x, a.y + .2, a.z + v.z, 3.6, 3.2, 0, 0, .55); }
+    if (Math.abs(butChar - avChar) > .02) { const g = amis.char; for (const s of [-1.4, 1.4]) { const v = V(s, 0, -3.2).applyQuaternion(g.quaternion); P.lever(g.position.x + v.x, g.position.y, g.position.z + v.z, 1.9, 2.4, 0, 0, .5); } }
+    if (vol) { const p = amis.helico.position, y = h(p.x, p.z), ht = p.y - y; if (ht < 70) { const a = Math.random() * 6.28, r = 6 + Math.random() * 7; P.lever(p.x + Math.sin(a) * r, y, p.z + Math.cos(a) * r, 4, 1.8, Math.sin(a) * 9, Math.cos(a) * 9, .3 * (1 - ht / 70)); } }
+  }
   let vol = null, chasse = null; const vA = V();
   function animerAmis(dt) {
     const g = amis.helico; g.userData.rotor.rotation.y += dt * (vol || etat !== 'carnet' ? 26 : 5); g.userData.anti.rotation.x += dt * 30; amis.drone.userData.helices.forEach(o => { o.rotation.y += dt * 45; });
@@ -201,9 +226,9 @@ function lancerJeu() {
   }
 
   /* ---------- Déroulement ---------- */
-  function vider() { contacts.forEach(oter); contacts = []; agenda = []; attendus = []; actuel = null; droneSur = retourC = null; vol = null; chasse = null; capCible = 0; S.vider(); ranger(); $('retour').classList.remove('on'); $('avis').className = ''; $('radio').classList.remove('go'); fiche(); }
+  function vider() { contacts.forEach(oter); contacts = []; agenda = []; attendus = []; actuel = null; droneSur = retourC = null; vol = null; chasse = null; capCible = 0; S.vider(); P.vider(); pieces.clear(); tirMissile = null; tremble = bouge = 0; for (const m in hausse) hausse[m] = butHausse[m] = etat === 'jeu' ? 0 : 1; for (const g of [amis.mortier, amis.artillerie, second, amis.char]) if (g.userData.p0) g.userData.canon.position.copy(g.userData.p0); ranger(); $('retour').classList.remove('on'); $('avis').className = ''; $('radio').classList.remove('go'); fiche(); }
   function debuter() {
-    vider(); enPause = false; temps = 0; section = MAX_SECTION; fautes = score = traites = numero = 0; bilan = []; prog = 0; avisT = silence = 0; finT = 0; prochain = M.infini ? 2 : 1e9; hesite = 0; cap = 0; site = -5 * rad; zoom = 1; virage = null; grand = false; $('retour').classList.remove('grand'); for (const k in moyens) delete moyens[k]; M.moyens.forEach(m => { moyens[m] = { stock: MOYENS[m].stock, t: 0, total: 1 }; });
+    vider(); enPause = false; temps = 0; section = MAX_SECTION; fautes = score = traites = numero = 0; bilan = []; prog = 0; avisT = silence = 0; finT = 0; prochain = M.infini ? 2 : 1e9; hesite = 0; for (const m in hausse) hausse[m] = butHausse[m] = 0; cap = 0; site = -5 * rad; zoom = 1; virage = null; grand = false; $('retour').classList.remove('grand'); for (const k in moyens) delete moyens[k]; M.moyens.forEach(m => { moyens[m] = { stock: MOYENS[m].stock, t: 0, total: 1 }; });
     dresserBarre(); jumelles(false); ir = false; attendus = M.contacts.slice(); prochain = M.infini ? 2 : 1e9; $('phase').textContent = ` · Phase ${mission + 1}`; majSection(); changer('jeu'); fiche(); majBarre(); if (M.conseil) avis(M.conseil, '', '', 6);
   }
   function terminer(motif) { if (etat !== 'jeu' || perdu) return; perdu = motif || 'ok'; plus(motif ? 1.6 : .1, finir); }
@@ -219,10 +244,11 @@ function lancerJeu() {
   function affMissions() { $('missions').innerHTML = MISSIONS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === mission}" aria-label="${m.infini ? '' : 'Phase ' + (i + 1) + ', '}${m.nom}"><b>${m.infini ? '∞' : i + 1}</b><span class="chev">${chevrons(lireM(i).n || 0)}</span></button>`).join(''); $('nomMission').textContent = M.nom; $('texteMission').textContent = M.texte; const s = lireM(mission).score; $('record').textContent = s ? `Record ${s} pts` : ''; }
   function choisir(i) { mission = i; M = MISSIONS[i]; souvenir.ecrire('mission', i); affMissions(); }
   function briefer() {
-    vider(); $('opInfos').textContent = `${OPERATION} · ${M.heure} · ${M.meteo}`; $('opTitre').textContent = M.nom; $('opOrdre').textContent = M.ordre.join(' '); $('nouveaux').innerHTML = M.nouveaux.map(m => `<div>${icone(m)}<p><b>${MOYENS[m].long}</b><span>${MOYENS[m].retenir}</span></p></div>`).join(''); vitrine = M.nouveaux[0] || 'char'; changer('brief');
+    vider(); $('opInfos').textContent = `${OPERATION} · ${M.heure} · ${M.meteo}`; $('opTitre').textContent = M.nom; $('opOrdre').textContent = M.ordre.join(' '); $('nouveaux').innerHTML = M.nouveaux.map(m => `<div>${icone(m)}<p><b>${MOYENS[m].long}</b><span>${MOYENS[m].retenir}</span></p></div>`).join(''); vitrine = M.nouveaux[0] || 'char'; dresser(); changer('brief');
   }
-  let vitrine = 'char'; const CADRES = { mortier: [2.55, 15, 3.4, 1.6], artillerie: [2.4, 22, 4, 2.6], char: [2.4, 14, 3.4, 1.4], missile: [2.6, 6, 1.5, .8], helico: [2.2, 25, 4, 2.2], drone: [2.5, 1.7, .4, .05] };
-  function montrerMoyen(m) { vitrine = m; const E = MOYENS[m]; $('onglets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('fArme').textContent = E.arme; $('fNom').textContent = E.long; $('fForce').textContent = E.force; $('fPour').innerHTML = E.pour.map(x => `<li>${x}</li>`).join(''); $('fContre').innerHTML = E.contre.map(x => `<li>${x}</li>`).join(''); $('fChiffres').innerHTML = E.chiffres.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); }
+  let vitrine = 'char'; const CADRES = { mortier: [2.55, 12, 2.9, 1.5], artillerie: [.75, 17, 3.2, 2.8], char: [.62, 13, 2.3, 1.35], missile: [2.35, 4.4, 1.35, .75], helico: [.35, 17, 2.6, 2.0], drone: [2.5, 1.7, .4, .05] };
+  const dresser = () => { for (const m in hausse) hausse[m] = butHausse[m] = 1; pointer(0); };
+  function montrerMoyen(m) { dresser(); vitrine = m; const E = MOYENS[m]; $('onglets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('fArme').textContent = E.arme; $('fNom').textContent = E.long; $('fForce').textContent = E.force; $('fPour').innerHTML = E.pour.map(x => `<li>${x}</li>`).join(''); $('fContre').innerHTML = E.contre.map(x => `<li>${x}</li>`).join(''); $('fChiffres').innerHTML = E.chiffres.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); }
   $('onglets').innerHTML = Object.keys(MOYENS).map(m => `<button data-m="${m}">${icone(m)}${MOYENS[m].nom}</button>`).join(''); $('onglets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) montrerMoyen(b.dataset.m); });
   function accueil() { enPause = false; vider(); ir = false; changer('accueil'); affMissions(); }
   function pauser(v) { if (etat !== 'jeu' || v === enPause) return; enPause = v; doigts.clear(); touches.clear(); document.body.dataset.etat = v ? 'pause' : 'jeu'; if (v) $('reprendre').focus({ preventScroll: true }); else document.activeElement?.blur(); }
@@ -272,19 +298,19 @@ function lancerJeu() {
       if (jum) { const c = plusProche(1.5 * rad); if (!c) prog = Math.max(0, prog - dt * 2); else if (c.vu) { if (actuel !== c) { actuel = c; fiche(); } prog = 0; } else { prog += dt / .9; if (prog >= 1) observer(c); } }
       zoom += ((jum ? grossir : 1) - zoom) * Math.min(1, dt * 11); conseiller(dt); fiche(); majBarre(); if ($('score').textContent !== String(score)) $('score').textContent = score; if (no % 3 === 0) majRuban();
     }
-    if (enPause) return; animerAmis(dt); S.animer(dt);
-    if (etat === 'jeu' || etat === 'fin') { cam.fov = 2 * Math.atan(Math.tan(22 * rad) / zoom) / rad; cam.position.copy(OEIL); cam.rotation.set(site, cap + Math.PI, 0, 'YXZ'); if (jum && !calme) { cam.rotation.x += Math.sin(horloge * 1.1) * .0006; cam.rotation.y += Math.sin(horloge * .8 + 1) * .0007; } cam.updateProjectionMatrix(); cam.updateMatrixWorld(); if (etat === 'jeu') majMarques(); }
-    else if (etat === 'accueil') { const s = calme ? 0 : Math.sin(horloge * .16) * .5, x = 2.7 + s, z = -4.4; cam.fov = cam.aspect < 1 ? 56 : 40; cam.position.set(x, h(x, z) + 1.7, z); const port = cam.aspect < 1; cam.lookAt(port ? -1.1 : 1.7 + s * .4, OEIL.y - (port ? .7 : 1.3), 5); if (port) cam.setViewOffset(vue.clientWidth, vue.clientHeight, 0, vue.clientHeight * .27, vue.clientWidth, vue.clientHeight); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); }
-    else if (etat === 'carnet' || etat === 'brief') { const g = amis[vitrine], [a, d, ht, y] = CADRES[vitrine], r = a + (calme ? 0 : Math.sin(horloge * .22) * .55), port = cam.aspect < 1, D = d * (port ? 1.5 : 1.35), X = g.position.x + Math.sin(r) * D, Z = g.position.z + Math.cos(r) * D; cam.fov = 36; cam.position.set(X, Math.max(h(X, Z) + .4, g.position.y + ht), Z); cam.lookAt(g.position.x, g.position.y + y, g.position.z); const w = vue.clientWidth, H = vue.clientHeight; cam.setViewOffset(w, H, port ? 0 : w * .26, port ? H * .28 : 0, w, H); }
+    if (enPause) return; animerAmis(dt); animerReculs(dt); pointer(etat === 'carnet' || etat === 'brief' ? 0 : dt); animerMissile(dt); soulever(dt); S.animer(dt);
+    if (etat === 'jeu' || etat === 'fin') { cam.fov = 2 * Math.atan(Math.tan(22 * rad) / zoom) / rad; cam.position.copy(OEIL); cam.rotation.set(site, cap + Math.PI, 0, 'YXZ'); if (bouge > .003 && !calme) { cam.rotation.x += Math.sin(horloge * 47) * .0035 * bouge / Math.sqrt(zoom); cam.rotation.y += Math.sin(horloge * 39) * .0025 * bouge / Math.sqrt(zoom); } if (jum && !calme) { cam.rotation.x += Math.sin(horloge * 1.1) * .0006; cam.rotation.y += Math.sin(horloge * .8 + 1) * .0007; } cam.updateProjectionMatrix(); cam.updateMatrixWorld(); if (etat === 'jeu') majMarques(); }
+    else if (etat === 'accueil') { const s = calme ? 0 : Math.sin(horloge * .16) * .5, x = 2.7 + s, z = -4.4; cam.fov = cam.aspect < 1 ? 56 : 40; cam.position.set(x, h(x, z) + 1.7, z); const port = cam.aspect < 1; cam.lookAt(port ? -1.1 : .95 + s * .4, OEIL.y - (port ? .7 : 1.3), 5); if (port) cam.setViewOffset(vue.clientWidth, vue.clientHeight, 0, vue.clientHeight * .27, vue.clientWidth, vue.clientHeight); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); }
+    else if (etat === 'carnet' || etat === 'brief') { const g = amis[vitrine], [a, d, ht, y] = CADRES[vitrine], r = a + (calme ? 0 : Math.sin(horloge * .22) * .4), port = cam.aspect < 1, D = d * (port ? 1.5 : 1.35), X = g.position.x + Math.sin(r) * D, Z = g.position.z + Math.cos(r) * D; cam.fov = 36; cam.position.set(X, Math.max(h(X, Z) + .4, g.position.y + ht), Z); cam.lookAt(g.position.x, g.position.y + y, g.position.z); const w = vue.clientWidth, H = vue.clientHeight; cam.setViewOffset(w, H, port ? 0 : w * .26, port ? H * .28 : 0, w, H); }
     if ((etat === 'jeu' || etat === 'fin') && cam.view) cam.clearViewOffset();
     /* L'ombre et l'herbe suivent ce que l'on regarde. */
     const o = etat === 'jeu' && jum && actuel?.actif ? actuel.pos : etat === 'carnet' || etat === 'brief' ? amis[vitrine].position : moi.g.position; foyer.copy(o); decor.ombrer(etat === 'jeu' && jum ? 60 : 0, 0); decor.suivre(foyer, etat === 'jeu' && jum);
-    if (etat === 'jeu') { if (retourC) { retourC.t -= dt; if (retourC.t <= 0) retourC = null; } const on = retourC || droneSur, el = $('retour'); el.classList.toggle('on', !!on); if (on) { if (retourC) retourC.cadre(); else survol(); const t = retourC ? retourC.txt : 'Drone : ' + (droneSur.c.actif ? nomDe(droneSur.c) : 'objectif traité'); if ($('retourTxt').textContent !== t) $('retourTxt').textContent = t; camR.aspect = el.clientWidth / el.clientHeight; camR.updateProjectionMatrix(); } }
+    if (etat === 'jeu') { if (retourC) { retourC.t -= dt; if (retourC.t <= 0) retourC = null; } const on = retourC || droneSur, el = $('retour'); el.classList.toggle('on', !!on); if (on) { if (retourC) retourC.cadre(); else survol(); if (tremble && !calme) { camR.rotateX(Math.sin(horloge * 61) * .012 * tremble); camR.rotateY(Math.sin(horloge * 53) * .009 * tremble); } const t = retourC ? retourC.txt : 'Drone : ' + (droneSur.c.actif ? nomDe(droneSur.c) : 'objectif traité'); if ($('retourTxt').textContent !== t) $('retourTxt').textContent = t; camR.aspect = el.clientWidth / el.clientHeight; camR.updateProjectionMatrix(); } }
   }
-  function developper(p, sc, ca, mode) { if (p) { p.u.mode.value = mode; p.u.temps.value = horloge % 60; p.dessiner(sc, ca); } else rendu.render(sc, ca); }
-  function dessiner() {
-    if (no++ % (tactile ? 3 : 2) === 0) rendu.shadowMap.needsUpdate = true; const jeu = etat === 'jeu' || etat === 'fin', w = vue.clientWidth, H = vue.clientHeight; rendu.setScissorTest(false); rendu.setViewport(0, 0, w, H); developper(post, scene, cam, jeu && ir ? 1 : 0);
-    if (etat === 'jeu' && (retourC || droneSur)) { const e = $('retour'), a = e.clientWidth, b = e.clientHeight, x = e.offsetLeft, y = H - e.offsetTop - b, nuit = M.lumiere === 'nuit', av = ambi; if (post2 && (tR[0] !== a || tR[1] !== dpr)) { tR = [a, dpr]; post2.taille(Math.round(a * dpr), Math.round(b * dpr)); } if (nuit) lumiere('IR'); rendu.setViewport(x, y, a, b); rendu.setScissor(x, y, a, b); rendu.setScissorTest(true); if (post2) post2.u.expo.value = !retourC || retourC.txt.startsWith('Drone') ? 1.5 : 1; developper(post2, scene, camR, nuit || ir ? 1 : 0); rendu.setScissorTest(false); rendu.setViewport(0, 0, w, H); if (nuit) lumiere(av); }
+  function developper(p, sc, ca, mode, optique = 0, garder = false) { if (p) { p.u.mode.value = mode; p.u.jum.value = optique; p.viser(ca, decor.dirSoleil, mode ? 0 : M.lumiere === 'dore' ? .95 : .5); p.u.temps.value = horloge % 60; p.dessiner(sc, ca, garder); } else rendu.render(sc, ca); }
+  let retourVu = false; function dessiner() {
+    if (no++ % (tactile ? 3 : 2) === 0) rendu.shadowMap.needsUpdate = true; const jeu = etat === 'jeu' || etat === 'fin', w = vue.clientWidth, H = vue.clientHeight; rendu.setScissorTest(false); rendu.setViewport(0, 0, w, H); developper(post, scene, cam, jeu && ir ? 1 : 0, jeu ? borne((zoom - 1) / 4, 0, 1) : 0);
+    if (etat === 'jeu' && (retourC || droneSur)) { const e = $('retour'), a = e.clientWidth, b = e.clientHeight, x = e.offsetLeft, y = H - e.offsetTop - b, nuit = M.lumiere === 'nuit', av = ambi; /* téléphone : cette petite image se recalcule une fois sur deux */ let neuf = !tactile || !retourVu || no % 2 === 0; retourVu = true; if (post2 && (tR[0] !== a || tR[1] !== dpr)) { tR = [a, dpr]; neuf = true; post2.taille(Math.round(a * dpr), Math.round(b * dpr)); } if (nuit && neuf) lumiere('IR'); rendu.setViewport(x, y, a, b); rendu.setScissor(x, y, a, b); rendu.setScissorTest(true); if (post2) post2.u.expo.value = !retourC || retourC.txt.startsWith('Drone') ? 1.5 : 1; developper(post2, scene, camR, nuit || ir ? 1 : 0, 0, !neuf); rendu.setScissorTest(false); rendu.setViewport(0, 0, w, H); if (nuit && neuf) lumiere(av); } else retourVu = false;
   }
   let avant = 0, manuel = false; function boucle(t) { if (manuel) return; const ms = t - avant; avant = t; if (!document.hidden && !enPause) surveiller(ms); pas(Math.min(.05, Math.max(0, ms / 1000))); dessiner(); requestAnimationFrame(boucle); }
   dresserBarre(); ranger(); choisir(mission); accueil(); requestAnimationFrame(t => { avant = t; boucle(t); });

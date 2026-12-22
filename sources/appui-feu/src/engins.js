@@ -33,38 +33,53 @@ const Engins = (() => {
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(150,130,95,${.03 + al() * .07})`; const y = al() * 512; g.fillRect(al() * 512, y, 6 + al() * 90, 2 + al() * 9); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   }
-  const mats = [], M = (o, chaud) => { const m = new T.MeshStandardMaterial({ roughness: .72, metalness: .08, ...o }); m.userData = { chaud, env: .85 }; mats.push(m); return m; };
-  const terre = M({ map: peinture(['#77634a', '#6f5b43'], 10, 31) }, '#4e4e4e'), leclercM = M({ map: peinture(['#5b6242', '#6e5a40', '#2f302a'], 17, 77) }, '#5a5a5a'), tigreM = M({ map: peinture(['#5d6350', '#4c5244', '#6f6b56'], 15, 19) }, '#555555');
-  const noir = M({ color: '#23241f', roughness: .85 }, '#808080'), acier = M({ color: '#5f6058', roughness: .5, metalness: .5 }, '#8a8a8a'), vitre = M({ color: '#1a2226', roughness: .12, metalness: .65 }, '#1d1d1d'), gomme = M({ color: '#1f1f1c', roughness: .95 }, '#6d6d6d'), sable = M({ color: '#a89a78', roughness: .95 }, '#161616'), beton = M({ color: '#99968a', roughness: .95 }, '#141414');
+  /* Usure commune : poussière qui monte des roues, coulures et taches, sans texture de plus. */
+  function user(m, force = 1) {
+    m.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc; varying float vHaut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vHaut = normal.y;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vLoc; varying float vHaut; float sale = 0.;
+        float hU(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+        float nU(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hU(i), hU(i + vec3(1,0,0)), f.x), mix(hU(i + vec3(0,1,0)), hU(i + vec3(1,1,0)), f.x), f.y), mix(mix(hU(i + vec3(0,0,1)), hU(i + vec3(1,0,1)), f.x), mix(hU(i + vec3(0,1,1)), hU(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        { float g = nU(vLoc * 2.3) * .6 + nU(vLoc * 8.1) * .4, f = nU(vLoc * vec3(34., 9., 34.)); sale = clamp((smoothstep(1.7, .05, vLoc.y + g * .7) * .62 + smoothstep(.55, .85, g) * .22 + max(vHaut, 0.) * .16 * g) * ${force.toFixed(2)}, 0., .8);
+          diffuseColor.rgb *= .80 + .32 * g + .10 * (f - .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.235, .185, .115) * (.75 + .5 * f), sale); }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 1., sale * .9);');
+    }; return m;
+  }
+  const mats = [], M = (o, chaud, force = 1) => { const m = new T.MeshStandardMaterial({ roughness: .72, metalness: .08, ...o }); m.userData = { chaud, env: .85 }; if (force) user(m, force); mats.push(m); return m; };
+  const terre = M({ map: peinture(['#77634a', '#6f5b43'], 10, 31) }, '#4e4e4e');
+  const noir = M({ color: '#23241f', roughness: .85 }, '#808080'), acier = M({ color: '#5f6058', roughness: .5, metalness: .5 }, '#8a8a8a'), vitre = M({ color: '#1a2226', roughness: .12, metalness: .65 }, '#1d1d1d', 0), gomme = M({ color: '#1f1f1c', roughness: .95 }, '#6d6d6d'), arme = M({ color: '#1b1c1a', roughness: .55, metalness: .25 }, '#5a5a5a', 0), tube = M({ color: '#4b4d3b', roughness: .7 }, '#4e4e4e', 0), clair = M({ color: '#6d6f68', roughness: .45, metalness: .4 }, '#8a8a8a', 0), sable = M({ color: '#a89a78', roughness: .95 }, '#161616'), beton = M({ color: '#99968a', roughness: .95 }, '#141414');
   const hostile = M({ map: peinture(['#5c5f58', '#45483f', '#717066', '#34362f'], 20, 5) }, '#8b8b8b'), blanc = M({ color: '#d8d6cb', roughness: .5 }, '#585858'), rouge = M({ color: '#a33a26', roughness: .5 }, '#6a6a6a'), bache = M({ map: peinture(['#6d6a52', '#5b5a47'], 12, 45), roughness: .98 }, '#2c2c2c'), bleu = M({ color: '#3f8fe0', roughness: .7 }, '#3a3a3a'), vertT = M({ color: '#3f6d35', roughness: .55 }, '#8a8a8a');
   const oeil = new T.MeshBasicMaterial({ color: new T.Color('#ff5a14').multiplyScalar(4), toneMapped: false });
   function piece(g, l, m, taille = 3.4) { const o = new T.Mesh(projeter(fondre(l), taille), m); o.castShadow = o.receiveShadow = true; g.add(o); return o; }
   const lueur = (g, x, y, z, l = .5, h = .09) => { const o = new T.Mesh(new T.BoxGeometry(l, h, .06), oeil); o.position.set(x, y, z); g.add(o); return o; };
 
-  /* ---------- Leclerc ---------- */
+  /* ---------- Modèles importés : Leclerc et Tigre ---------- */
+  const octets = (t, Type) => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Type(u.buffer); };
+  function lire(d, [px, py, pz] = [0, 0, 0]) {
+    const q = octets(d.p, Uint16Array), n = q.length / 3, p = new Float32Array(q.length), g = new T.BufferGeometry(); for (let i = 0; i < q.length; i++) p[i] = d.m[i % 3] + q[i] / 65535 * d.e[i % 3]; g.setAttribute('position', new T.BufferAttribute(p, 3).applyMatrix4(new T.Matrix4().makeTranslation(-px, -py, -pz)));
+    g.setAttribute('normal', new T.BufferAttribute(octets(d.n, Int8Array), 3, true)); g.setAttribute('uv', new T.BufferAttribute(octets(d.u, Uint16Array), 2, true)); g.setIndex(new T.BufferAttribute(octets(d.i, n > 65535 ? Uint32Array : Uint16Array), 1)); return g;
+  }
+  const image = M0 => { const t = new T.TextureLoader().load(M0.texture); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const monter = (g, geo, m) => { const o = new T.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const verriere = M({ color: '#141c20', roughness: .06, metalness: .35, transparent: true, opacity: .8 }, '#1d1d1d', 0);
   function leclerc() {
-    const g = new T.Group(), tour = new T.Group(), can = new T.Group();
-    piece(g, [caisse([[-3.35, .72], [-3.42, 1.36], [-3.2, 1.44], [1.5, 1.44], [3.42, 1.02], [3.3, .7], [2.7, .42], [-2.9, .42]], 2.3),
-      miroir(s => [caisse([[-3.4, 1.0], [-3.4, 1.42], [1.9, 1.42], [3.35, 1.06], [3.3, .98]], .62, .03).translate(s * 1.45, 0, 0), caisse([[-3.15, .72], [-3.15, 1.3], [2.1, 1.3], [3.2, 1.0], [3.2, .72]], .09, .02).translate(s * 1.77, 0, 0)])], leclercM);
-    piece(g, miroir(s => [caisse([[-3.35, .78], [-2.95, .22], [-2.55, .06], [2.35, .06], [2.85, .22], [3.38, .72], [3.05, 1.08], [-3.1, 1.08]], .56, .03).translate(s * 1.42, 0, 0)]), noir);
-    piece(g, miroir(s => [-2.35, -1.45, -.55, .35, 1.25, 2.15].map(z => cyl(.33, .3, .16, 'x', s * 1.69, .42, z, 16))), acier);
-    piece(g, [miroir(s => boite(.26, .14, .1, s * 1.25, 1.14, 3.2)), boite(1.7, .3, .06, 0, 1.12, -3.44)], vitre);
-    tour.name = 'tourelle'; can.name = 'canon'; tour.position.set(0, 1.44, -.25); g.add(tour);
-    piece(tour, [dalle([[-1.3, -2.5], [1.3, -2.5], [1.62, -1.9], [1.62, .55], [1.05, 1.75], [.42, 1.95], [-.42, 1.95], [-1.05, 1.75], [-1.62, .55], [-1.62, -1.9]], .04, .7, .06), dalle([[-1.1, -2.1], [1.1, -2.1], [1.2, .5], [.7, 1.1], [-.7, 1.1], [-1.2, .5]], .72, .1, .03),
-      boite(.5, .34, .62, .82, .92, .75), cyl(.42, .46, .16, 'y', -.62, .86, -.35, 18), cyl(.36, .4, .12, 'y', .62, .85, -.45, 18), boite(2.5, .42, .36, 0, .4, -2.66), boite(.74, .42, .3, 0, .4, 1.95)], leclercM);
-    piece(tour, [cyl(.17, .2, .36, 'y', -.72, 1.0, .5, 14), boite(.3, .3, .3, -.72, 1.26, .5), cyl(.02, .02, 1.1, 'z', .3, 1.22, .1, 6), boite(.12, .16, .5, .3, 1.16, -.4), miroir(s => [0, 1, 2, 3].map(i => cyl(.055, .055, .3, 'z', s * 1.68, .42, -1.9 + i * .16, 8).rotateY(0))), cyl(.012, .022, 1.9, 'y', 1.1, 1.6, -2.2, 5), cyl(.012, .022, 1.9, 'y', -1.1, 1.6, -2.2, 5)], noir);
-    piece(tour, [boite(.34, .2, .04, .82, .94, 1.08), boite(.22, .18, .04, -.72, 1.27, .66)], vitre);
-    can.position.set(0, .4, 1.9); tour.add(can); piece(can, [cyl(.13, .15, 1.6, 'z', 0, 0, .9), cyl(.115, .115, 1.5, 'z', 0, 0, 2.5), cyl(.16, .16, .3, 'z', 0, 0, 1.75), cyl(.1, .1, 1.3, 'z', 0, 0, 3.9), cyl(.12, .12, .12, 'z', 0, 0, 4.5)], leclercM);
-    const b = new T.Object3D(); b.name = 'bouche'; b.position.set(0, 0, 4.7); can.add(b); g.userData = { tourelle: tour, canon: can, bouche: b, haut: 2.6 }; return g;
+    const D = MODELE_LECLERC.pieces, m = M({ map: image(MODELE_LECLERC), roughness: .78, side: T.DoubleSide }, '#5a5a5a', .8), g = new T.Group(), tour = new T.Group(), can = new T.Group(), A = [0, 1.35, .1], B = [.02, 1.83, 1.94];
+    monter(g, lire(D.coque), m); tour.name = 'tourelle'; tour.position.set(...A); g.add(tour); monter(tour, lire(D.tourelle, A), m); monter(tour, lire(D.tourelleVerre, A), vitre);
+    can.name = 'canon'; can.position.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); tour.add(can); monter(can, lire(D.canon, B), m); const b = new T.Object3D(); b.name = 'bouche'; b.position.set(0, 0, 4.1); can.add(b);
+    g.userData = { tourelle: tour, canon: can, bouche: b, haut: 2.6 }; return g;
   }
 
   /* ---------- CAESAR ---------- */
+  const bariole = M({ map: peinture(['#56683c', '#6d4a34', '#2c2d29'], 15, 77), roughness: .8 }, '#4e4e4e');
   function caesar() {
-    const g = new T.Group(), can = new T.Group(), zs = [3.55, -1.75, -3.2];
-    piece(g, [boite(1.05, .34, 9.2, 0, .98, -.2), caisse([[2.35, .95], [4.55, .8], [4.72, 1.05], [4.62, 1.95], [4.3, 3.0], [2.45, 3.05], [2.3, 2.7]], 2.45, .08), boite(2.4, .75, 1.5, 0, 1.6, 1.35), boite(2.3, .5, 1.6, 0, 1.45, -.2), miroir(s => [boite(.5, .8, 2.2, s * .95, 1.72, -.35), caisse([[2.6, .72], [3.0, 1.32], [4.1, 1.32], [4.5, .72], [4.4, .72], [4.05, 1.22], [3.05, 1.22], [2.75, .72]], .5, .02).translate(s * 1.02, 0, 0)]), boite(2.35, .12, 3.5, 0, 1.36, -2.7), boite(1.5, .5, 1.1, 0, 1.75, -3.2)], terre);
+    const terre = bariole, g = new T.Group(), can = new T.Group(), zs = [3.9, -1.75, -3.2];
+    piece(g, [boite(1.05, .34, 9.2, 0, .98, -.2), caisse([[1.75, 1.05], [3.45, 1.0], [3.5, 1.95], [3.18, 2.92], [2.98, 3.02], [1.85, 3.02], [1.72, 2.85]], 2.4, .07), caisse([[3.4, 1.0], [4.95, .95], [5.02, 1.3], [4.9, 1.72], [4.55, 1.92], [3.42, 2.06]], 1.75, .10), boite(2.42, .3, .32, 0, .92, 4.98), [1.95, 2.35, 2.75].map(z => boite(2.3, .035, .09, 0, 3.05, z)), boite(2.4, .75, 1.3, 0, 1.6, 1.0), boite(2.3, .5, 1.6, 0, 1.45, -.2), miroir(s => [boite(.5, .8, 2.2, s * .95, 1.72, -.35), caisse([[2.95, .72], [3.1, 1.25], [3.45, 1.5], [4.35, 1.5], [4.75, 1.2], [4.85, .8], [4.7, .8], [4.55, 1.14], [4.25, 1.36], [3.5, 1.36], [3.25, 1.14], [3.12, .72]], .62, .03).translate(s * .98, 0, 0), boite(.62, .06, 1.5, s * .9, 1.47, 3.95)]), boite(2.35, .12, 3.5, 0, 1.36, -2.7), boite(1.5, .5, 1.1, 0, 1.75, -3.2)], terre);
     piece(g, miroir(s => zs.map(z => roue(.62, .42, s * 1.02, .62, z))), gomme); piece(g, miroir(s => zs.map(z => jante(.62, .46, s * 1.02, .62, z))), terre);
-    piece(g, [boite(2.12, .8, .05, 0, 2.5, 4.545, -.295), miroir(s => [boite(.05, .62, .8, s * 1.235, 2.4, 3.65), boite(.05, .55, .5, s * 1.235, 2.4, 2.8)])], vitre);
-    piece(g, [boite(1.9, .22, .1, 0, 1.0, 4.74), miroir(s => [boite(.2, .5, .1, s * 1.5, 2.3, 4.45), cyl(.05, .05, 1.5, 'y', s * .85, .78, -4.35, 8), cyl(.08, .08, .8, 'z', s * .5, 1.7, -4.3, 8)])], noir);
+    piece(g, [miroir(s => [boite(1.02, .66, .04, s * .54, 2.42, 3.375, -.318), boite(.04, .52, .52, s * 1.205, 2.42, 2.92), boite(.04, .48, .42, s * 1.205, 2.42, 2.22)])], vitre);
+    piece(g, miroir(s => [cyl(.10, .10, .05, 'z', s * .98, 1.06, 5.15, 14)]), clair, 1);
+    piece(g, [boite(1.15, .42, .06, 0, 1.45, 5.03), boite(1.0, .03, 1.0, 0, 1.99, 4.1, .06), miroir(s => [boite(.16, .42, .08, s * 1.42, 2.35, 3.3), boite(.3, .03, .03, s * 1.3, 2.52, 3.3), boite(.42, .36, 1.0, s * .98, .82, 1.6), cyl(.24, .24, 1.0, 'z', s * 1.0, .82, .4, 16), boite(.36, .08, .3, s * 1.05, .55, 2.5), cyl(.05, .05, 1.5, 'y', s * .85, .78, -4.35, 8), cyl(.08, .08, .8, 'z', s * .5, 1.7, -4.3, 8)])], noir);
     /* bêche arrière au sol */ piece(g, [boite(2.3, .9, .14, 0, .28, -5.25, .25), boite(1.6, .16, 1.2, 0, .62, -4.7, .3)], acier);
     can.position.set(0, 2.15, -3.4); g.add(can); can.rotation.x = -.72;
     piece(can, [boite(.7, .62, 1.5, 0, 0, .1), boite(.5, .24, 3.0, 0, -.32, 1.6), cyl(.17, .2, 1.2, 'z', 0, 0, 1.3), cyl(.13, .165, 3.6, 'z', 0, 0, 3.6), cyl(.11, .13, 2.4, 'z', 0, 0, 6.5), miroir(s => cyl(.08, .08, 2.6, 'z', s * .27, .24, 1.5, 8))], terre); piece(can, [cyl(.14, .14, .62, 'z', 0, 0, 7.9), boite(.36, .2, .14, 0, 0, 7.75), boite(.36, .2, .14, 0, 0, 8.03), boite(.5, .5, .5, 0, 0, -.8)], acier);
@@ -79,36 +94,54 @@ const Engins = (() => {
     const b = new T.Object3D(); b.name = 'bouche'; b.position.set(0, 0, 2.1); can.add(b); Object.assign(g.userData, { canon: can, bouche: b, haut: 3 }); return g;
   }
 
-  /* ---------- Akeron MP : poste de tir et ses deux servants ---------- */
-  function genou(s, k) { s.g.position.y -= .42 * s.g.scale.y; s.haut.rotation.x = .1; s.j[0].rotation.x = -1.5; s.k[0].rotation.x = 1.55; s.j[1].rotation.x = -.12; s.k[1].rotation.x = 1.7; if (k) s.haut.rotation.y = k; return s.g; }
-  function couche(s) { s.g.rotation.set(1.42, s.g.rotation.y, 0, 'YXZ'); s.haut.rotation.x = -.32; s.j[0].rotation.x = .12; s.k[0].rotation.x = .1; s.j[1].rotation.x = -.1; s.k[1].rotation.x = .25; return s.g; }
-  function akeron() {
-    const g = new T.Group(), can = new T.Group(); can.position.set(0, .98, .25); g.add(can);
-    piece(can, [cyl(.115, .115, 1.18, 'z', 0, .06, .1, 16), cyl(.14, .14, .1, 'z', 0, .06, .7, 16), cyl(.14, .14, .1, 'z', 0, .06, -.5, 16)], terre, 2); piece(can, [boite(.24, .3, .4, -.26, .04, .05), boite(.1, .1, .2, -.26, .02, -.24), boite(.12, .2, .14, 0, -.16, 0)], noir); piece(can, [boite(.17, .19, .02, -.26, .06, .26)], vitre);
-    piece(g, [0, 1, 2].map(i => cyl(.022, .022, 1.02, 'y', 0, -.46, 0, 6).rotateX(.5).rotateY(i * 2.094 + .5).translate(0, .84, .25)), noir);
-    const a = Acteurs.pieton(0), b = Acteurs.pieton(1); a.g.position.set(-.28, 0, -.5); genou(a); b.g.position.set(.95, 0, -.75); b.g.rotation.y = -.25; genou(b, .2); g.add(a.g, b.g);
-    piece(g, [cyl(.12, .12, 1.2, 'z', 1.5, .13, -.2, 12), cyl(.12, .12, 1.2, 'z', 1.78, .13, -.25, 12)], terre, 2); const o = new T.Object3D(); o.name = 'bouche'; o.position.set(0, .06, .9); can.add(o); g.userData = { canon: can, bouche: o, haut: 1.4 }; return g;
+  /* ---------- Soldats : treillis français, bariolage Centre-Europe ---------- */
+  const treillis = new T.MeshStandardMaterial({ roughness: .94, metalness: 0 }); treillis.userData = { chaud: '#8f8f8f', env: .35 }; mats.push(treillis);
+  treillis.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 teinte; varying vec4 vT; varying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = teinte; vLoc = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vT; varying vec3 vLoc;
+      float hS(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+      float nS(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hS(i), hS(i + vec3(1,0,0)), f.x), mix(hS(i + vec3(0,1,0)), hS(i + vec3(1,1,0)), f.x), f.y), mix(mix(hS(i + vec3(0,0,1)), hS(i + vec3(1,0,1)), f.x), mix(hS(i + vec3(0,1,1)), hS(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float tache(vec3 p, float g){ p += (nS(p * 2.7 + g) - .5) * .55; return nS(p + g) * .68 + nS(p * 2.6 + g * 3.) * .32; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 q = vLoc * vec3(7.5, 14., 7.5), k = vec3(.330, .285, .170); k = mix(k, vec3(.088, .118, .046), smoothstep(.49, .51, tache(q, 3.))); k = mix(k, vec3(.125, .066, .034), smoothstep(.555, .575, tache(q * .95, 17.))); k = mix(k, vec3(.022, .023, .019), smoothstep(.60, .62, tache(q * vec3(1.1, 1.5, 1.1), 41.)));
+        vec3 t = vT.rgb * vT.rgb; float trame = .93 + .14 * hS(floor(vLoc * 700.)); diffuseColor.rgb = mix(t, t * k * 1.12, vT.a) * trame; }`);
+  };
+  const moulesS = {};
+  /* pose : 'jumelles' ou 'fusil' ; radio : antenne souple sur le sac. */
+  function soldat(pose, radio) {
+    if (!moulesS[pose]) { const d = MODELE_SOLDAT.pieces[pose], q = octets(d.p, Uint16Array), p = new Float32Array(q.length), g = new T.BufferGeometry(); for (let i = 0; i < q.length; i++) p[i] = d.m[i % 3] + q[i] / 65535 * d.e[i % 3]; g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(octets(d.n, Int8Array), 3, true)); g.setAttribute('teinte', new T.BufferAttribute(octets(d.c, Uint8Array), 4, true)); g.setIndex(new T.BufferAttribute(octets(d.i, Uint16Array), 1)); moulesS[pose] = g; }
+    const g = new T.Group(); monter(g, moulesS[pose], treillis);
+    if (pose === 'fusil') { const f = new T.Group(); f.position.set(-.075, 1.075, .14); f.rotation.set(-.03, .16, 0, 'YXZ'); g.add(f); piece(f, [boite(.042, .062, .22, 0, .01, .10), boite(.036, .052, .26, 0, .018, .33), cyl(.009, .009, .24, 'z', 0, .022, .56, 8), cyl(.013, .013, .05, 'z', 0, .022, .68, 8), boite(.030, .12, .055, 0, -.075, .15, -.12), boite(.028, .09, .035, 0, -.055, .03, .3), boite(.034, .085, .06, 0, .0, -.12), cyl(.014, .014, .12, 'z', 0, .008, -.05, 8), boite(.036, .042, .075, 0, .078, .12), cyl(.021, .021, .05, 'z', 0, .08, .13, 10), boite(.02, .07, .03, 0, -.04, .40)], arme, 1); }
+    if (radio) piece(g, [cyl(.004, .007, .85, 'y', 0, 0, 0, 5).rotateX(-.16).translate(.13, 1.60, -.33), cyl(.013, .013, .07, 'y', .13, 1.2, -.26, 8)], arme, 1);
+    return g;
   }
 
-  /* ---------- Tigre ---------- */
-  const flou = new T.MeshBasicMaterial({ color: '#1d1e1a', transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide });
-  function tigre() {
-    const g = new T.Group();
-    piece(g, [caisse([[6.25, 1.35], [6.1, 1.05], [5.2, .78], [3.6, .66], [-.6, .7], [-2.2, 1.02], [-3.4, 1.6], [-7.3, 2.18], [-7.35, 2.62], [-3.2, 2.72], [-1.9, 3.1], [-1.2, 3.22], [1.0, 3.24], [1.55, 2.9], [2.6, 2.62], [4.1, 2.1], [5.5, 1.75]], 1.02, .14),
-      miroir(s => [caisse([[1.5, 2.3], [1.3, 3.12], [-1.6, 3.12], [-2.3, 2.75], [-2.2, 2.3]], .52, .1).translate(s * .62, 0, 0), caisse([[1.7, .85], [1.4, 1.5], [-.9, 1.5], [-1.4, 1.0], [-.9, .75]], .3, .07).translate(s * .6, 0, 0), boite(1.75, .13, .82, s * 1.35, 1.72, .1), boite(.09, 1.05, .8, s * 1.42, 2.45, -6.6, -.25)]),
-      caisse([[-6.7, 2.3], [-7.6, 4.15], [-8.2, 4.15], [-7.75, 2.2], [-8.0, 1.5], [-7.4, 1.5]], .16, .03), boite(2.9, .09, .72, 0, 2.42, -6.6), cyl(.22, .36, .7, 'y', 0, 3.45, 0, 12), boite(.5, .42, .55, 0, 3.4, 1.2)], tigreM);
-    /* verrières en gradins, l'une derrière l'autre */
-    piece(g, [caisse([[4.95, 1.86], [4.35, 2.5], [3.45, 2.62], [3.25, 2.3], [3.3, 1.9]], .92, .06), caisse([[3.2, 2.3], [2.75, 3.02], [1.75, 3.14], [1.55, 2.8], [1.6, 2.2]], .92, .06), boite(.34, .26, .04, 0, 3.42, 1.49), miroir(s => [caisse([[4.75, 1.78], [4.3, 2.42], [3.5, 2.5], [3.42, 1.8]], .04, .01).translate(s * .56, 0, 0), caisse([[3.1, 2.0], [2.72, 2.92], [1.85, 3.02], [1.75, 2.1]], .04, .01).translate(s * .56, 0, 0)])], vitre);
-    piece(g, [miroir(s => [cyl(.2, .2, 1.7, 'z', s * 1.5, 1.4, .15, 14), cyl(.2, .06, .3, 'z', s * 1.5, 1.4, 1.1, 14), [0, 1, 2, 3].map(i => cyl(.085, .085, 1.6, 'z', s * (2.1 + (i % 2) * .2), 1.36 + (i > 1 ? .2 : 0), .15, 8)), cyl(.32, .3, .32, 'x', s * .72, .34, 1.25, 16), cyl(.05, .06, .8, 'y', s * .68, .72, 1.25, 8), cyl(.17, .13, .5, 'z', s * .66, 2.8, -2.4, 10)]), cyl(.2, .2, .18, 'x', 0, 1.25, -6.7, 12), cyl(.03, .03, .7, 'y', 0, 1.65, -6.7, 6), cyl(.3, .26, .36, 'y', 0, .62, 4.55, 14), cyl(.045, .05, 1.7, 'z', 0, .5, 5.5, 8), cyl(.09, .13, .8, 'y', 0, 3.95, 0, 10), cyl(.36, .36, .12, 'y', 0, 4.28, 0, 12)], noir);
-    const rotor = new T.Group(); rotor.position.set(0, 4.3, 0); piece(rotor, [0, 1, 2, 3].map(i => boite(.42, .05, 6.1, 0, 0, 3.4).rotateY(i * P / 2)), noir); const d = new T.Mesh(new T.CircleGeometry(6.5, 40).rotateX(-P / 2), flou); d.position.y = .04; rotor.add(d); g.add(rotor);
-    const anti = new T.Group(); anti.position.set(-.35, 3.5, -7.75); piece(anti, [0, 1, 2].map(i => boite(.04, 1.3, .2, 0, .65, 0).rotateX(i * 2.094)), noir); const e = new T.Mesh(new T.CircleGeometry(1.35, 24).rotateY(P / 2), flou); anti.add(e); g.add(anti);
-    const b = new T.Object3D(); b.name = 'bouche'; b.position.set(1.9, 1.4, 1.2); g.add(b); g.userData = { rotor, anti, bouche: b, haut: 4.4 }; return g;
+  /* ---------- Akeron MP : poste de tir et ses deux servants ---------- */
+  function akeron() {
+    const g = new T.Group(), can = new T.Group(); can.position.set(0, .98, .25); g.add(can);
+    piece(can, [cyl(.075, .075, 1.12, 'z', 0, .06, .1, 20), cyl(.098, .098, .10, 'z', 0, .06, .66, 20), cyl(.098, .098, .12, 'z', 0, .06, -.46, 20), cyl(.081, .081, .03, 'z', 0, .06, .3, 20), cyl(.081, .081, .03, 'z', 0, .06, -.15, 20), boite(.03, .05, .5, 0, .15, .1)], tube, 1); piece(can, [boite(.17, .20, .30, -.19, .06, .05), boite(.12, .10, .16, -.19, .06, -.17), cyl(.036, .044, .07, 'z', -.19, .065, -.28, 14), boite(.10, .12, .12, 0, -.06, 0), boite(.18, .025, .03, .1, -.09, -.16), boite(.025, .10, .03, .19, -.10, -.16)], arme, 1); piece(can, [cyl(.055, .055, .012, 'z', -.215, .08, .205, 18), cyl(.026, .026, .012, 'z', -.135, .10, .205, 14)], vitre, 1);
+    piece(g, [...[0, 1, 2].map(i => cyl(.013, .018, 1.0, 'y', 0, -.45, 0, 7).rotateX(.5).rotateY(i * 2.094 + .5).translate(0, .84, .25)), cyl(.045, .05, .12, 'y', 0, .85, .25, 12)], arme, 1);
+    const a = soldat('jumelles'), b = soldat('fusil', 1); a.position.set(-.19, -.21, -.36); a.rotation.y = .06; b.position.set(.95, 0, -.55); b.rotation.y = .3; g.add(a, b);
+    piece(g, [cyl(.095, .095, 1.2, 'z', 1.75, .11, -.2, 16), cyl(.095, .095, 1.2, 'z', 1.98, .11, -.25, 16), cyl(.11, .11, .09, 'z', 1.75, .11, .4, 16), cyl(.11, .11, .09, 'z', 1.98, .11, .35, 16)], tube, 2); const o = new T.Object3D(); o.name = 'bouche'; o.position.set(0, .06, .9); can.add(o); g.userData = { canon: can, bouche: o, haut: 1.4 }; return g;
   }
+
+  const flou = new T.MeshBasicMaterial({ color: '#1d1e1a', transparent: true, opacity: .13, depthWrite: false, side: T.DoubleSide });
+  function tigre() {
+    const D = MODELE_TIGRE.pieces, t = image(MODELE_TIGRE), m = M({ map: t, roughness: .66, side: T.DoubleSide }, '#555555', .45), pale = M({ map: t, color: '#4d4e49', roughness: .6, side: T.DoubleSide }, '#6a6a6a', 0), g = new T.Group();
+    monter(g, lire(D.coque), m); monter(g, lire(D.verre), verriere).castShadow = false;
+    const rotor = new T.Group(); rotor.position.set(0, 3.6, 0); monter(rotor, lire(D.rotor, [0, 3.6, 0]).scale(1.3, 1, 1.3), pale); const d = new T.Mesh(new T.CircleGeometry(6.4, 48).rotateX(-P / 2), flou); d.position.y = .04; rotor.add(d); g.add(rotor);
+    const A = [-.49, 3.02, -7.8], anti = new T.Group(); anti.position.set(...A); monter(anti, lire(D.anti, A), pale); const e = new T.Mesh(new T.CircleGeometry(1.3, 28).rotateY(P / 2), flou); anti.add(e); g.add(anti);
+    const b = new T.Object3D(); b.name = 'bouche'; b.position.set(2, 1.3, 1.1); g.add(b); g.userData = { rotor, anti, bouche: b, haut: 4 }; return g;
+  }
+
+  /* Missile en vol : corps, ailes et gouvernes, un peu grossi pour rester lisible. */
+  function missile() { const g = new T.Group(); piece(g, [cyl(.07, .07, 1.15, 'z', 0, 0, 0, 16), cyl(.02, .07, .16, 'z', 0, 0, .65, 16), [0, 1, 2, 3].map(i => boite(.26, .008, .22, .16, 0, -.05).rotateZ(i * P / 2 + .785)), [0, 1, 2, 3].map(i => boite(.12, .008, .10, .11, 0, -.5).rotateZ(i * P / 2 + .785))], clair, 1); piece(g, [cyl(.072, .072, .06, 'z', 0, 0, .4, 16), cyl(.05, .06, .05, 'z', 0, 0, -.6, 14)], arme, 1); g.scale.setScalar(1.5); return g; }
 
   /* ---------- Drone de l'infanterie ---------- */
   function drone() {
-    const g = new T.Group(), h = []; piece(g, [caisse([[-.16, 0], [.16, 0], [.2, .05], [.12, .1], [-.13, .1], [-.18, .05]], .13, .02), miroir(s => [boite(.3, .022, .035, s * .16, .07, .1, 0, s * -.5), boite(.3, .022, .035, s * .16, .07, -.1, 0, s * .5)])], noir, 1); piece(g, [miroir(s => [cyl(.022, .022, .05, 'y', s * .29, .085, .17, 8), cyl(.022, .022, .05, 'y', s * .29, .085, -.17, 8), boite(.015, .1, .015, s * .12, -.05, 0)])], acier, 1); piece(g, [new T.SphereGeometry(.035, 12, 8).translate(0, -.02, .16)], vitre, 1);
-    for (const x of [-.29, .29]) for (const z of [-.17, .17]) { const o = new T.Group(); o.position.set(x, .115, z); piece(o, [boite(.26, .004, .018, 0, 0, 0)], noir, 1); const d = new T.Mesh(new T.CircleGeometry(.135, 20).rotateX(-P / 2), flou); o.add(d); g.add(o); h.push(o); }
+    const g = new T.Group(), h = []; piece(g, [caisse([[-.16, 0], [.16, 0], [.2, .05], [.12, .1], [-.13, .1], [-.18, .05]], .13, .02), miroir(s => [boite(.3, .022, .035, s * .16, .07, .1, 0, s * -.5), boite(.3, .022, .035, s * .16, .07, -.1, 0, s * .5)])], arme, 1); piece(g, [miroir(s => [cyl(.022, .022, .05, 'y', s * .29, .085, .17, 8), cyl(.022, .022, .05, 'y', s * .29, .085, -.17, 8), boite(.015, .1, .015, s * .12, -.05, 0)])], clair, 1); piece(g, [new T.SphereGeometry(.035, 12, 8).translate(0, -.02, .16)], vitre, 1);
+    for (const x of [-.29, .29]) for (const z of [-.17, .17]) { const o = new T.Group(); o.position.set(x, .115, z); piece(o, [boite(.26, .004, .018, 0, 0, 0)], arme, 1); const d = new T.Mesh(new T.CircleGeometry(.135, 20).rotateX(-P / 2), flou); o.add(d); g.add(o); h.push(o); }
     g.userData = { helices: h, haut: .15 }; return g;
   }
 
@@ -154,5 +187,5 @@ const Engins = (() => {
   function chaleur(ir) { for (const m of mats) { m.emissive.set(ir ? m.userData.chaud : '#000'); m.envMapIntensity = ir ? 0 : m.userData.env; } }
   function reflets(t) { mats.forEach(m => { m.envMap = t; m.envMapIntensity = m.userData.env; m.needsUpdate = true; }); }
   function nuit(v) { mats.forEach(m => { m.userData.env = v ? .03 : .85; m.envMapIntensity = m.userData.env; }); }
-  return { leclerc, caesar, mepac, akeron, tigre, drone, charRobot, camionRobot, obusierRobot, solairRobot, bunker, tracteur, minibus, abri, robotLeger, copie, carboniser, genou, couche, chaleur, reflets, nuit };
+  return { leclerc, caesar, mepac, akeron, tigre, drone, charRobot, camionRobot, obusierRobot, solairRobot, bunker, tracteur, minibus, abri, robotLeger, copie, carboniser, soldat, missile, chaleur, reflets, nuit };
 })();
