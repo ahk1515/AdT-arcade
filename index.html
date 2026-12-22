@@ -48,16 +48,16 @@ footer{padding:28px clamp(16px,2.4vw,40px) calc(28px + env(safe-area-inset-botto
 </head>
 <body>
 <main><div id="menu"><h1>AdT Arcade</h1><div id="jeux"></div></div><div id="images"></div></main>
-<footer><p id="astuce">Sur téléphone, ajoutez cette page à l'écran d'accueil pour jouer en plein écran.</p><p>Projet indépendant et non officiel, gratuit et sans publicité. D'autres jeux arrivent.</p><p>Modèle du Griffon (Griffon Arcade et Appui Feu) : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, adapté pour le jeu.</p></footer>
+<footer><p id="astuce">Sur téléphone, ajoutez cette page à l'écran d'accueil pour jouer en plein écran.</p><p>Projet indépendant et non officiel, gratuit et sans publicité. D'autres jeux arrivent.</p><p>Modèle du Griffon (Griffon Arcade et Appui Feu) : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, adapté pour les jeux.</p><p>Modèles du Leclerc et du Tigre (Appui Feu) : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03">Char Leclerc</a> par andertan et <a href="https://sketchfab.com/3d-models/eurocopter-ec665-tigre-81ab6a12ef9d4e1ba070f51c57a3fb6e">Eurocopter EC665 Tigre</a> par perceval-66, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, adaptés pour le jeu.</p></footer>
 <script>
 /* Pour ajouter un jeu : créer son dossier et ses images, puis ajouter un bloc ici. */
 const JEUX = [
   { nom: 'Griffon Arcade', cle: 'griffon', niveaux: 6, lien: 'griffon/index.html', image: 'images/griffon.jpg', cadre: '62% 50%',
     texte: "Tir à la tourelle. Neutralisez les robots adverses et protégez les alliés qui avancent avec vous, de l'aube à la nuit noire.",
     vues: [['images/jour.jpg', 'Vue de jour'], ['images/ir.jpg', 'Infrarouge'], ['images/il.jpg', 'Intensification de lumière']] },
-  { nom: 'Appui Feu', cle: 'appuifeu', niveaux: 6, lien: 'appui-feu/index.html', image: 'images/appui-feu.jpg', cadre: '92% 50%',
+  { nom: 'Appui Feu', cle: 'appuifeu', niveaux: 6, lien: 'appui-feu/index.html', image: 'images/appui-feu.jpg', cadre: '88% 50%',
     texte: "Observation et décision. Fantassin aux jumelles, identifiez ce qui arrive dans la vallée, puis demandez le moyen adapté.",
-    vues: [['images/appui-feu-jumelles.jpg', 'Identifier aux jumelles'], ['images/appui-feu-tigre.jpg', 'Demander le Tigre'], ['images/appui-feu-ir.jpg', 'Observer de nuit']] },
+    vues: [['images/appui-feu-tigre.jpg', 'Demander le Tigre'], ['images/appui-feu-village.jpg', 'Protéger les habitants'], ['images/appui-feu-leclerc.jpg', 'Connaître chaque moyen']] },
   { nom: 'Leclerc Tout-terrain', cle: 'leclerc', niveaux: 6, lien: 'leclerc/index.html', image: 'images/leclerc.jpg', cadre: '50% 50%',
     texte: "Conduite contre la montre. Lancez un char de 56 tonnes dans les fossés, la boue, le gué et les crêtes.",
     vues: [['images/leclerc-mur.jpg', 'Franchissement'], ['images/leclerc-gue.jpg', 'Passage du gué'], ['images/leclerc-nuit.jpg', 'Raid de nuit']] },

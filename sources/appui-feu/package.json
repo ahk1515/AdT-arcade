@@ -1,1 +1,1 @@
-{"name":"appui-feu","version":"0.1.0","private":true,"scripts":{"construire":"node outils/construire.mjs","test":"node outils/tests.cjs"}}
+{"name":"appui-feu","version":"0.2.0","private":true,"scripts":{"construire":"node outils/construire.mjs","test":"node outils/tests.cjs"}}
