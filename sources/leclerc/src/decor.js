@@ -185,5 +185,5 @@ const Decor = (() => {
     suite(1);
     return { G, R, suivre, heurter, chutes, redresser, portes, cibles, hostiles, bruler, herbe, props, soleil, amb: a, tapis, animer(dt) { VENT.value += dt; }, eau(x, z, v) { C.uChar.value.set(x, z, v, 0); }, liberer() { scene.remove(G); G.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); jeter.forEach(j => j.dispose()); } };
   }
-  return { construire, commun, SOLEIL, VENT };
+  return { construire, commun, SOLEIL, VENT, LUM, maison, peindre };
 })();
