@@ -27,6 +27,7 @@ Pour revenir en arrière : rouvrir la proposition fusionnée, cliquer sur **Reve
 1. Créer un dossier, par exemple `jaguar/`, avec son `index.html`.
 2. Ajouter une image dans `images/`.
 3. Ajouter un bloc dans la liste `JEUX` de `index.html`.
+4. Reprendre le bouton « Accueil » commun, `sources/commun/accueil.html` : marqueur `<!--ACCUEIL-->` au début de la scène dans `page.html`, remplacé par `construire.mjs`, puis affiché par `jeu.js` (`$('collection').hidden = false`). Il ramène au menu du site ; « Menu du jeu » ramène au début du jeu.
 
 ## Modifier Griffon Arcade
 

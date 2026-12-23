@@ -109,6 +109,7 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
 </head>
 <body data-etat="charge">
 <div id="scene">
+<!--ACCUEIL-->
 <canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
 <div id="hud">
   <div id="secousse"></div>
@@ -139,15 +140,15 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spa
   <h1>Leclerc <br>Tout-terrain</h1>
   <div id="missions" role="group" aria-label="Choix du parcours"></div>
   <p id="nomMission"></p><p id="meteo"></p><p id="texteMission"></p>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="savoir" hidden>Les positions</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="savoir" hidden>Les positions</button><button class="lien" id="reglages">Réglages</button><span id="record"></span></div>
   <p class="modes"><span class="souris">Flèches ou ZQSD pour conduire. Espace : frein. F : tir. C : vue. G : fumigènes. L : lave-glace. R : remise en piste. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : direction à gauche, pédales à droite.</span></p>
   <p class="credit">Projet indépendant et non officiel. Modèle 3D : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">« Char Leclerc » par andertan</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adapté pour le jeu. Terrains et sons créés pour ce jeu.</p>
 </main>
 <div id="noir"></div>
 <section id="fiche" class="plein" hidden><h2>Se servir du terrain</h2><div id="positions"></div><p class="suite">Tir terminé, reculez : l’adversaire vous repère en quelques secondes. Surveillez la barre sous la silhouette, et masquez-vous avec les fumigènes en cas de besoin.</p><div class="rang"><button class="cta" id="jouerFiche">Jouer</button><button class="lien" id="fermerFiche">Fermer</button></div></section>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien voix"></button><button class="lien fant"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien fant"></button><button class="lien" id="quitter">Accueil</button></div></section>
-<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><dl id="bilan"></dl><div class="rang"><button class="cta" id="suivante">Parcours suivant</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien fant"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><dl id="bilan"></dl><div class="rang"><button class="cta" id="suivante">Parcours suivant</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Menu du jeu</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Leclerc Tout-terrain</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
 </div>

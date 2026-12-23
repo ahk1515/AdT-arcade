@@ -38,7 +38,8 @@ h1{font-weight:800;font-size:clamp(54px,8.6cqw,112px);line-height:.84;letter-spa
 #buts{display:grid;gap:2px;font-size:16px;line-height:1.25;list-style:none;padding:0}#buts li{display:flex;gap:8px;align-items:center}#buts svg{width:14px;height:14px;flex:0 0 auto}
 .rang{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.credit{font-size:13.5px;line-height:1.3;opacity:.82;max-width:46em}.credit a{color:inherit}
 .tact .souris,.doigt{display:none}.tact .doigt{display:inline}
-@container (max-height:480px){#accueil{gap:7px;padding-bottom:calc(12px + var(--hb));width:58cqw}h1{font-size:40px}#missions button{height:42px;gap:1px}#missions b{font-size:19px}#missions svg{width:9px;height:9px}.groupe>i{font-size:13px}#nomMission{font-size:22px}#texteMission{font-size:16px;line-height:1.2;min-height:0}#infoMission{font-size:14px;margin-top:-5px}#buts{font-size:14px;line-height:1.15;gap:0}.credit{font-size:11.5px;line-height:1.2}#accueil .cta{font-size:23px;padding:12px 26px}#accueil .lien{font-size:16px}}
+@container (max-height:480px){#accueil>*{flex-shrink:0}#accueil{gap:7px;padding-bottom:calc(12px + var(--hb));width:58cqw}h1{font-size:40px}#missions button{height:42px;gap:1px}#missions b{font-size:19px}#missions svg{width:9px;height:9px}.groupe>i{font-size:13px}#nomMission{font-size:22px}#texteMission{font-size:16px;line-height:1.2;min-height:0}#infoMission{font-size:14px;margin-top:-5px}#buts{font-size:14px;line-height:1.15;gap:0}.credit{font-size:11.5px;line-height:1.2}#accueil .cta{font-size:23px;padding:12px 26px}#accueil .lien{font-size:16px}}
+@container (max-height:400px){#accueil{gap:4px}#accueil h1{font-size:28px}}
 @container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;padding-top:110px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(17,20,18,.93),rgba(17,20,18,.7) 66%,transparent)}#accueil h1{position:fixed;left:calc(20px + var(--hg));top:calc(22px + var(--hh));font-size:clamp(50px,17cqw,90px)}}
 /* Tête haute */
 #hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s;--m:clamp(10px,2.4cqh,22px);--h:calc(var(--m) + var(--hh));--g:calc(var(--m) + var(--hg)*.75);--d:calc(var(--m) + var(--hd)*.75);--b:calc(var(--m) + var(--hb))}
@@ -73,6 +74,7 @@ html:not(.tact) :is(#feu,#leurre){display:none}.tact #radio{max-width:42cqw;bott
 </head>
 <body data-etat="charge">
 <div id="scene">
+<!--ACCUEIL-->
 <canvas id="vue" aria-label="Vue 3D du jeu"></canvas><canvas id="trace" aria-hidden="true"></canvas>
 <div id="hud">
   <div id="secousse"></div>
@@ -95,14 +97,14 @@ html:not(.tact) :is(#feu,#leurre){display:none}.tact #radio{max-width:42cqw;bott
   <h1>Aérocombat</h1>
   <div id="missions" role="group" aria-label="Choix de la mission"></div>
   <p id="nomMission"></p><p id="infoMission"></p><p id="texteMission"></p><ul id="buts"></ul>
-  <div class="rang"><button class="cta" id="jouer">Décoller</button><button class="lien" id="commandes">Commandes</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a></div>
+  <div class="rang"><button class="cta" id="jouer">Décoller</button><button class="lien" id="commandes">Commandes</button><button class="lien" id="reglages">Réglages</button></div>
   <p class="credit">Projet indépendant et non officiel. Modèle du Tigre : <a href="https://sketchfab.com/3d-models/eurocopter-ec665-tigre-81ab6a12ef9d4e1ba070f51c57a3fb6e" target="_blank" rel="noopener">« Eurocopter EC665 Tigre » par perceval-66</a> ; du Griffon : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adaptés. Caïman, vallée et sons créés pour ce jeu.</p>
 </main>
 <div id="noir"></div>
 <section id="aide" class="plein" hidden><h2>Commandes</h2><table id="touches"></table><button class="cta" id="fermerAide">Fermer</button></section>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien pil"></button><button class="lien son"></button><button class="lien voix"></button><button class="lien qual"></button></div><p id="texteAide"></p><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien" id="commandes2">Commandes</button><button class="lien pil"></button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Accueil</button></div></section>
-<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><p id="cause"></p><div class="chev" id="chevrons"></div><ul id="resultats"></ul><dl id="bilan"></dl><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="rejouer">Rejouer la mission</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien" id="commandes2">Commandes</button><button class="lien pil"></button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><p id="cause"></p><div class="chev" id="chevrons"></div><ul id="resultats"></ul><dl id="bilan"></dl><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="rejouer">Rejouer la mission</button><button class="lien" id="retour">Menu du jeu</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Aérocombat</b><span>Préparation de la vallée</span><i><u id="barre"></u></i></div>
 </div>

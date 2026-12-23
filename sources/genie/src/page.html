@@ -84,6 +84,7 @@ body:has(#palette:not([hidden])) #tactile{display:none!important}body:has(#carte
 </head>
 <body data-etat="charge">
 <div id="scene">
+<!--ACCUEIL-->
 <canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
 <div id="hud">
   <div id="jumelles" hidden></div><div id="robotV" hidden><i></i><i></i><i></i><i></i><b>Caméra du robot</b><span id="robotD"></span><u></u></div><div id="retro" hidden><span>Caméra de recul</span></div>
@@ -104,7 +105,7 @@ body:has(#palette:not([hidden])) #tactile{display:none!important}body:has(#carte
   <h1>Ouvrir <br>la voie</h1>
   <div id="missions" role="group" aria-label="Choix de la mission"></div>
   <p id="nomMission"></p><p id="metier"></p><p id="texteMission"></p>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="metiers">Métiers du génie</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="metiers">Métiers du génie</button><button class="lien" id="reglages">Réglages</button><span id="record"></span></div>
   <p class="modes"><span class="souris">Flèches ou ZQSD : conduire. R et F : lever, baisser. Espace : agir. Souris : regarder autour. C : vue. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : conduite à gauche, outils à droite. Glissez l’image pour regarder autour.</span></p>
   <p class="credit">Projet indépendant et non officiel. Modèles 3D : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">« Char Leclerc » par andertan</a> et <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adaptés. Engins du génie, terrains et sons créés pour ce jeu.</p>
 </main>
@@ -112,8 +113,8 @@ body:has(#palette:not([hidden])) #tactile{display:none!important}body:has(#carte
 <div id="noir"></div>
 <section id="album" class="plein" hidden><h2>Les métiers du génie</h2><div id="fiches"></div><button class="cta" id="fermerAlbum">Fermer</button></section>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien voix"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Accueil</button></div></section>
-<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suivante">Mission suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suivante">Mission suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Menu du jeu</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Ouvrir la voie</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
 </div>

@@ -80,6 +80,18 @@ kbd{display:inline-grid;place-items:center;min-height:32px;padding:3px 11px 4px;
 </head>
 <body data-etat="charge" data-niveau="0">
 <div id="scene">
+<!-- Bouton « Accueil », commun à tous les jeux : ramène au menu du site. Visible à l'écran de départ, en pause et à la fin. Chaque jeu l'affiche quand il est rangé dans le site. -->
+<style>
+.versAccueil{position:absolute;z-index:6;right:calc(14px + var(--hd,0px));top:calc(14px + var(--hh,0px));display:none;align-items:center;gap:8px;min-height:46px;padding:8px 16px 8px 12px;border-radius:4px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:19px;line-height:1;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.versAccueil svg{width:22px;height:22px;fill:currentColor}.versAccueil:active{background:#fff}.versAccueil:focus-visible{outline:3px solid #fff;outline-offset:3px}
+:is([data-etat=accueil],[data-etat=pause],[data-etat=fin],[data-etat=panne]) .versAccueil:not([hidden]){display:flex}
+/* Téléphone droit : le titre du jeu passe sous le bouton */
+@container (max-aspect-ratio:1/1){#accueil h1{top:calc(72px + var(--hh,0px))}}
+/* Un panneau ouvert par-dessus a déjà son propre retour */
+#scene:has(section:is(#panneau,#aide,#fiche,#album):not([hidden])) .versAccueil{display:none!important}
+</style>
+<a class="versAccueil" id="collection" href="../index.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.500h3V21h5.500v-6h3v6H19v-9.500h3z"/></svg>Accueil</a>
+
 <canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
 <div id="hud">
   <div id="reperes" aria-hidden="true"></div>
@@ -100,14 +112,14 @@ kbd{display:inline-grid;place-items:center;min-height:32px;padding:3px 11px 4px;
   <p id="devise">Trois missions courtes. Une seule règle, à découvrir en jouant.</p>
   <div id="niveaux" role="group" aria-label="Choix du niveau"></div>
   <p id="resume"></p>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a></div>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button></div>
   <p class="credit">Projet indépendant et non officiel. Situations fictives ; durées et distances inventées pour le jeu. Griffon : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adapté. CAESAR, décors et sons créés pour ces jeux.</p>
 </main>
 <section id="consigne" class="ecran"><h2 id="cNom"></h2><p id="cTexte"></p><ul id="cCmd"></ul><p id="cRegle"><b></b><span></span></p><div class="rang"><button class="cta" id="partir">Commencer</button><button class="lien" id="cRetour">Retour</button></div><p class="note" id="cTemps">Le temps est accéléré : deux minutes au chronomètre passent en 24 secondes.</p></section>
 <div id="noir"></div>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien" id="qual"></button><button class="lien" id="effacer">Nouveau joueur : tout remettre à zéro</button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien" id="quitter">Accueil</button></div></section>
-<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><span class="chev" id="etoiles"></span><p id="mention"></p><p id="leconFin"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="revoir">Revoir le ralenti</button><button class="lien" id="encore">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><span class="chev" id="etoiles"></span><p id="mention"></p><p id="leconFin"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="revoir">Revoir le ralenti</button><button class="lien" id="encore">Rejouer</button><button class="lien" id="retour">Menu du jeu</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Deux minutes</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
 </div>
