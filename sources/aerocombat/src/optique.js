@@ -29,7 +29,13 @@ function creerOptique(rendu, fin) {
       c = clamp(c + choc, 0., 1.); gl_FragColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.);
     }` });
   const sc = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; sc.add(quad); const ca = new T.Camera(), s = new T.Vector3();
+  let petit = null; const cotePetit = fin ? 320 : 192;
   return { u, taille(w, h) { cible.setSize(Math.max(4, w), Math.max(4, h)); u.px.value.set(1 / w, 1 / h); u.format.value = w / h; }, leger() { cible.dispose(); cible.samples = 0; delete mat.defines.FIN; mat.needsUpdate = true; },
     viser(cam, dir, force) { s.copy(dir).multiplyScalar(1000).add(cam.position).project(cam); const vu = s.z < 1 && s.z > -1; u.soleil.value.set(s.x * .5 + .5, s.y * .5 + .5, vu ? force * Math.max(0, 1 - Math.max(0, Math.hypot(s.x, s.y) - 1) / 1.1) : 0); },
+    /* Petite image de la caméra ventrale, posée dans un coin de l'écran (x, y, côté en pixels d'affichage, origine en bas à gauche). */
+    encart(scene, c2, x, y, cote, neuf) {
+      petit ??= new T.WebGLRenderTarget(cotePetit, cotePetit, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+      const omb = rendu.shadowMap.autoUpdate, sol = u.soleil.value.z, p0 = u.px.value.clone(), v0 = rendu.getViewport(new T.Vector4()); rendu.shadowMap.autoUpdate = false; if (neuf) { rendu.setRenderTarget(petit); rendu.render(scene, c2); rendu.setRenderTarget(null); }
+      rendu.shadowMap.autoUpdate = omb; u.image.value = petit.texture; u.px.value.set(1 / cotePetit, 1 / cotePetit); u.soleil.value.z = 0; rendu.setViewport(x, y, cote, cote); const ac = rendu.autoClear; rendu.autoClear = false; rendu.render(sc, ca); rendu.autoClear = ac; rendu.setViewport(v0); u.image.value = cible.texture; u.px.value.copy(p0); u.soleil.value.z = sol; },
     dessiner(scene, cam) { rendu.setRenderTarget(cible); rendu.render(scene, cam); rendu.setRenderTarget(null); const i = [rendu.info.render.calls, rendu.info.render.triangles]; rendu.render(sc, ca); return i; } };
 }

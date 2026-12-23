@@ -1,4 +1,4 @@
-// Fait jouer un pilote automatique sur les sept missions, sans affichage : node outils/robot.mjs [mission] [bavard]
+// Fait jouer un pilote automatique sur les huit missions, sans affichage : node outils/robot.mjs [mission] [bavard]
 import { readFileSync as r } from 'fs';
 const src = ['relief', 'vol', 'partie', 'missions'].map(n => r(new URL(`../src/${n}.js`, import.meta.url), 'utf8')).join('\n');
 const { Relief: R, Vol: V, MISSIONS, ARMES, creerPartie } = new Function(src + ';return{Relief,Vol,MISSIONS,ARMES,creerPartie}')();
