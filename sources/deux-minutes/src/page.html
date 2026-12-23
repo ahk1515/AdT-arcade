@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Deux minutes</title>
+<meta name="description" content="Parlez à la radio, commandez, tirez au CAESAR. Mais si vous restez trop longtemps au même endroit, vous êtes repéré. Un jeu pour comprendre, en trois niveaux de trois minutes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deux minutes">
+<style>
+/*POLICES*/
+:root{color-scheme:dark;--encre:#231e15;--sable:#f6ead0;--orange:#ff6a13;--sauf:#8fd07a;--fond:rgba(27,24,17,.7);--hg:env(safe-area-inset-left,0px);--hd:env(safe-area-inset-right,0px);--hh:env(safe-area-inset-top,0px);--hb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#141510}
+body{position:fixed;inset:0;font:600 18px/1.35 "Saira Condensed","Arial Narrow",sans-serif;color:var(--sable);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+/* La scène pivote d'un quart de tour quand le téléphone est tenu droit */
+#scene{position:absolute;inset:0;container-type:size;overflow:hidden}.tourne #scene{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+.tourne{--hg:env(safe-area-inset-top,0px)!important;--hd:env(safe-area-inset-bottom,0px)!important;--hh:0px!important;--hb:0px!important}
+#vue{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#noir{position:absolute;inset:0;background:#0b0c09;opacity:0;pointer-events:none;transition:opacity .28s}#noir.on{opacity:1}
+.ecran,.plein{display:none}
+[data-etat=accueil] #accueil,[data-etat=consigne] #consigne,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]){display:flex}
+.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:18px 34px 19px;border-radius:3px}.cta:active{background:#fff}
+.lien{min-height:44px;padding:8px 14px;font-size:18px;line-height:28px;border-radius:6px;background:rgba(35,30,21,.72);color:inherit;text-decoration:none}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.chev{display:inline-flex;gap:3px}.chev svg{width:20px;height:20px}.chev path{fill:currentColor;opacity:.28}.chev .pleine path{fill:#e2a72c;opacity:1}
+/* Accueil et consignes */
+#accueil,#consigne{position:absolute;top:0;bottom:0;left:0;width:min(52cqw,660px);padding:calc(20px + var(--hh)) 28px calc(28px + var(--hb)) calc(clamp(20px,5cqw,72px) + var(--hg));flex-direction:column;justify-content:safe flex-end;align-items:flex-start;gap:14px;overflow-y:auto;background:linear-gradient(to right,rgba(27,24,17,.9),rgba(27,24,17,.62) 64%,transparent)}
+h1{font-weight:800;font-size:clamp(56px,9.4cqw,124px);line-height:.8;letter-spacing:-.015em}
+#devise{font-size:clamp(20px,2.3cqw,27px);line-height:1.15;max-width:19em}
+#niveaux{display:grid;gap:7px;width:min(100%,440px)}#niveaux button{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;min-height:56px;padding:9px 16px 10px;border-radius:6px;background:rgba(35,30,21,.8);text-align:left;font-size:22px;line-height:1.05}#niveaux b{font-weight:800;font-size:26px;opacity:.7}#niveaux [aria-pressed=true]{background:var(--sable);color:var(--encre)}
+#accueil>*,#consigne>*{flex-shrink:0}#resume{font-size:19px;line-height:1.25;max-width:27em;min-height:2.5em}.note{font-size:15px;line-height:1.25;opacity:.92;max-width:36em}.credit{font-size:13px;line-height:1.25;opacity:.78;max-width:44em}.credit a{color:inherit}
+#consigne{justify-content:safe center}#consigne h2{font-weight:800;font-size:clamp(38px,6.4cqw,76px);line-height:.9}#cTexte{font-size:clamp(19px,2.1cqw,25px);line-height:1.25;max-width:24em}#cCmd{list-style:none;padding:0;display:grid;gap:8px;font-size:19px;line-height:1.15}#cCmd li{display:flex;gap:14px;align-items:center}
+kbd{display:inline-grid;place-items:center;min-height:32px;padding:3px 11px 4px;border-radius:5px;background:#e9e4d2;color:#1a1c16;font:inherit;font-weight:800;font-size:17px;box-shadow:0 2px 0 #8f8a78;white-space:nowrap}
+#cRegle{max-width:27em;padding:11px 16px 13px;border-radius:6px;background:rgba(35,30,21,.85);font-size:18px;line-height:1.25}#cRegle b{display:block;font-weight:800;font-size:25px;line-height:1.1;color:#ffb27a}
+.tact .souris,html:not(.tact) .doigt{display:none!important}
+@container (max-height:480px){#accueil,#consigne{gap:7px;padding-top:calc(8px + var(--hh));padding-bottom:calc(10px + var(--hb));width:60cqw}h1{font-size:44px}h1 br,#devise{display:none}#niveaux{gap:4px}#niveaux button{min-height:40px;padding:4px 12px 5px;font-size:18px}#niveaux b{font-size:20px}#accueil>*,#consigne>*{flex-shrink:0}#resume{font-size:15px;min-height:0;line-height:1.18}.note{font-size:13px;line-height:1.15}.credit{font-size:11.5px;line-height:1.15}.cta{font-size:22px!important;padding:11px 24px 12px!important}.lien{font-size:16px;padding:5px 11px}#cTexte{font-size:17px}#cCmd{font-size:16px;gap:5px}#cRegle{font-size:15.5px;padding:7px 12px 8px;line-height:1.18}#cRegle b{font-size:20px}kbd{min-height:26px;font-size:15px}#consigne h2{font-size:36px}}
+@container (max-aspect-ratio:1/1){#accueil,#consigne{width:auto;right:0;top:auto;max-height:100cqh;padding-top:110px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(27,24,17,.96),rgba(27,24,17,.8) 72%,transparent)}h1{font-size:clamp(56px,19cqw,120px)}#niveaux{width:100%}}
+/* Tête haute */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s;--m:clamp(10px,2.4cqh,22px);--h:calc(var(--m) + var(--hh));--g:calc(var(--m) + var(--hg)*.75);--d:calc(var(--m) + var(--hd)*.75);--b:calc(var(--m) + var(--hb))}
+[data-etat=jeu] #hud,[data-etat=pause] #hud{opacity:1;visibility:visible}
+#but{position:absolute;top:var(--h);left:var(--g);width:min(30cqw,340px);padding:9px 15px 12px;background:var(--fond);border-radius:6px}#but strong{display:block;font-weight:800;font-size:clamp(19px,4.6cqh,28px);line-height:1.02}#but span{display:block;margin-top:3px;font-size:clamp(14px,3.3cqh,18px);line-height:1.18}#pas{display:flex;gap:4px;margin-top:8px}#pas i{flex:1;height:8px;border-radius:2px;background:rgba(246,234,208,.22);overflow:hidden}#pas u{display:block;height:100%;width:0;background:var(--sable)}
+/* Le chronomètre : le cœur du jeu */
+#chrono{position:absolute;top:var(--h);left:50%;transform:translateX(-50%);min-width:clamp(190px,30cqw,330px);padding:7px 20px 10px;border-radius:7px;text-align:center;background:var(--fond);transition:background .2s}#chrono span{display:block;font-size:clamp(14px,3.5cqh,20px);line-height:1.1}#chrono b{display:block;font-weight:800;font-size:clamp(50px,14cqh,104px);line-height:.84;margin-top:4px;font-variant-numeric:tabular-nums}
+#chrono.danger{background:#b5330d;color:#fff}#chrono.presse{animation:presse .5s infinite alternate}@keyframes presse{to{background:#ff5a1c}}#chrono.sauf{background:#2f6b2c;color:#fff}#chrono.calme b{display:none}#chrono:not(.calme) #jauge{display:none}
+#jauge{height:10px;margin-top:7px;border-radius:3px;background:rgba(246,234,208,.24);overflow:hidden}#jauge u{display:block;height:100%;width:0;background:#ffc04d}#jauge.haut u{background:var(--orange)}
+.outil{position:absolute;pointer-events:auto;width:46px;height:46px;border-radius:7px;background:var(--fond);display:grid;place-items:center;touch-action:none}.outil svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}#pause{right:var(--d);top:var(--h)}
+.repere{position:absolute;left:0;top:0;width:0;height:0;--c:var(--orange)}.repere svg{position:absolute;left:-13px;top:-22px;width:26px;height:22px;fill:var(--c);stroke:#231e15;stroke-width:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}.repere span{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 9px 2px;border-radius:4px;background:var(--fond);font-size:clamp(14px,3.4cqh,18px);line-height:1.25}
+#avis{position:absolute;left:0;right:0;top:calc(var(--h) + clamp(104px,31cqh,190px));display:grid;justify-items:center;gap:5px}#avis p{max-width:min(56cqw,620px);padding:5px 16px 7px;border-radius:4px;background:var(--fond);font-size:clamp(17px,4.5cqh,25px);line-height:1.15;text-align:center;animation:avis .3s}#avis p.mal{background:#a83612;color:#fff}#avis p.bien{background:#e9e4d2;color:#1a1c16}@keyframes avis{0%{opacity:0;transform:translateY(10px)}}
+#parole{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 4px);width:min(44cqw,600px);padding:8px 18px 11px;border-radius:6px;background:var(--fond);font-size:clamp(16px,4.2cqh,24px);line-height:1.18;text-align:left}#parole i{font-style:normal;opacity:.38}
+#temoin{position:absolute;box-shadow:0 0 0 3px #e9e4d2,0 6px 20px rgba(0,0,0,.6)}#temoin span{position:absolute;left:0;right:0;top:100%;margin-top:3px;padding:3px 10px 5px;background:#e9e4d2;color:#1a1c16;font-size:clamp(14px,3.4cqh,18px);line-height:1.12;text-align:center}
+/* Commandes */
+#action{position:absolute;pointer-events:auto;touch-action:none;right:calc(var(--d) + 6px);bottom:calc(var(--b) + 6px);width:clamp(104px,31cqh,156px);height:clamp(104px,31cqh,156px);border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a52,#ec5f10 52%,#a63a04);color:#1d1005;font-weight:800;font-size:clamp(20px,5.4cqh,30px);line-height:1;box-shadow:0 0 0 4px rgba(20,18,12,.75),0 5px 14px rgba(0,0,0,.6)}#action small{display:block;font-size:14px;font-weight:600;margin-top:4px}.tact #action small{display:none}#action.tenu,#action:active{filter:brightness(1.25);transform:scale(.96)}#action.non{filter:grayscale(.85) brightness(.75)}
+#replier{position:absolute;pointer-events:auto;right:calc(var(--d) + clamp(122px,36cqh,184px));bottom:calc(var(--b) + 14px);padding:14px 22px 15px;border-radius:7px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:clamp(19px,5cqh,26px);line-height:1}#replier small{font-size:14px;font-weight:600;margin-left:6px}.tact #replier small{display:none}
+#zoneM{display:none;position:absolute;left:0;bottom:0;width:42cqw;height:68cqh;pointer-events:auto;touch-action:none}.tact #zoneM{display:block}#manche{position:absolute;left:calc(var(--g) + 10px);bottom:calc(var(--b) + 6px);width:clamp(120px,40cqh,180px);height:clamp(120px,40cqh,180px);border-radius:50%;background:radial-gradient(circle,rgba(20,18,12,.5) 60%,rgba(20,18,12,.28));box-shadow:0 0 0 1.5px rgba(246,234,208,.45);opacity:.8}#manche.tenu{opacity:1}#tige{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#8b8b78,#45463a 48%,#1c1d16);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 3px #5d5f50}
+/* Poste de commandement : demandes à gauche, appareils à droite */
+#demandes{position:absolute;left:var(--g);top:calc(var(--h) + clamp(84px,25cqh,132px));width:min(33cqw,370px);display:grid;gap:6px}.dem{pointer-events:auto;padding:7px 10px 9px 12px;border-radius:6px;background:rgba(27,24,17,.82);display:grid;gap:5px;animation:avis .3s}.dem p{font-size:clamp(15px,3.7cqh,20px);line-height:1.08}.dem div{display:flex;gap:6px}.dem button{flex:1;min-height:clamp(32px,8.6cqh,42px);padding:3px 8px 4px;border-radius:4px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:clamp(15px,3.7cqh,19px);line-height:1}.dem button:disabled{opacity:.35}.dem button:last-child{background:#b9c8a4}.dem i{display:block;height:5px;border-radius:2px;background:rgba(246,234,208,.2);overflow:hidden}.dem u{display:block;height:100%;background:var(--sable)}.dem.vite u{background:var(--orange)}.dem.cours u{background:var(--sauf)}
+#sources{position:absolute;right:var(--d);top:calc(var(--h) + 58px);width:min(25cqw,250px);display:grid;gap:6px}#sources button{pointer-events:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;min-height:clamp(44px,13cqh,62px);padding:6px 12px 7px;border-radius:6px;background:rgba(27,24,17,.82);text-align:left;font-size:clamp(16px,4.1cqh,21px);line-height:1.05}#sources em{font-style:normal;font-weight:800;font-size:.86em;opacity:.7}#sources [aria-pressed=true]{background:#ffc04d;color:#1f1505}#sources [aria-pressed=true] em{opacity:1}
+#demenager{position:absolute;pointer-events:auto;right:var(--d);bottom:var(--b);width:min(25cqw,250px);padding:14px 12px 15px;border-radius:7px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:clamp(21px,5.6cqh,30px);line-height:1}#demenager small{display:block;margin-top:4px;font-size:clamp(13px,3.1cqh,16px);font-weight:600}#demenager:disabled{background:rgba(27,24,17,.82);color:var(--sable)}#demenager.urgent{background:var(--orange)}
+[data-niveau="1"] :is(#action,#zoneM,#parole){display:none!important}body:not([data-niveau="1"]) :is(#demandes,#sources,#demenager){display:none!important}
+@container (max-height:480px){[data-niveau="1"] #butS{display:none}#demandes{top:calc(var(--h) + 58px);gap:4px}.dem{padding:4px 9px 6px;gap:3px}.dem p{font-size:14.5px}.dem button{min-height:31px;font-size:15px}#sources{top:calc(var(--h) + 52px);gap:4px}}
+/* Le ralenti : la scène vue par l'adversaire */
+#plan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}#recit{position:absolute;inset:0;display:none;pointer-events:none}[data-etat=ralenti] :is(#plan,#recit){display:block}[data-etat=ralenti] #vue{filter:grayscale(1) contrast(1.12) brightness(.82)}
+#recit h2{position:absolute;left:calc(clamp(16px,3cqw,44px) + var(--hg));top:calc(clamp(12px,3.6cqh,34px) + var(--hh));font-weight:800;font-size:clamp(22px,5.6cqh,40px);line-height:1;text-shadow:0 1px 6px #000}#recitT{position:absolute;left:calc(clamp(16px,3cqw,44px) + var(--hg));bottom:calc(clamp(16px,5cqh,46px) + var(--hb));width:min(62cqw,760px);font-weight:800;font-size:clamp(26px,8.4cqh,62px);line-height:1;text-shadow:0 2px 10px #000,0 0 26px rgba(0,0,0,.8)}#recitC{position:absolute;right:calc(clamp(16px,3cqw,44px) + var(--hd));top:calc(clamp(8px,3cqh,30px) + var(--hh));font-weight:800;font-size:clamp(56px,17cqh,130px);line-height:.85;font-variant-numeric:tabular-nums;color:#ff7a45;text-shadow:0 2px 10px #000}#passer{position:absolute;right:calc(clamp(16px,3cqw,44px) + var(--hd));bottom:calc(clamp(16px,5cqh,46px) + var(--hb));pointer-events:auto}
+/* Pause, fin, réglages */
+.plein{position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:14px;text-align:center;padding:calc(16px + var(--hh)) 22px calc(16px + var(--hb));background:rgba(27,24,17,.82)}.plein h2{font-weight:800;font-size:44px;line-height:1}.plein .rang{justify-content:center;margin-top:6px}
+#panneau{background:#181610}#fin{background:linear-gradient(to top,rgba(27,24,17,.95),rgba(27,24,17,.74) 62%,rgba(27,24,17,.4))}#titreFin{font-size:clamp(44px,14cqh,104px)!important;line-height:.88!important;max-width:12em}#mention{font-size:clamp(19px,4.4cqh,27px);line-height:1.2;color:#ffc48f;max-width:27em}#fin .chev svg{width:44px;height:44px}#leconFin{font-size:clamp(18px,4cqh,24px);line-height:1.25;max-width:30em}#savoirFin{font-size:clamp(15px,3.2cqh,18px);line-height:1.25;max-width:36em;opacity:.88}
+@container (max-height:480px){.plein{gap:7px}.plein h2{font-size:29px}#fin .chev svg{width:27px;height:27px}}
+@container (max-aspect-ratio:1/1){#but{width:40cqw}#chrono{left:auto;right:calc(var(--d) + 54px);transform:none}#demandes,#sources{top:calc(var(--h) + 190px)}#demandes{width:52cqw}#sources,#demenager{width:38cqw}#avis p{max-width:88cqw}#parole{width:86cqw;bottom:calc(var(--b) + 190px)}#recitT{width:80cqw}}
+#charge{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;background:#141510;z-index:6}[data-etat=charge] #charge{display:grid}#charge b{font-weight:800;font-size:44px;line-height:1}#charge i{display:block;width:220px;height:4px;margin-top:10px;background:#34362e;border-radius:2px;overflow:hidden}#charge u{display:block;height:100%;width:0;background:var(--orange)}
+@media(prefers-reduced-motion:reduce){#chrono.presse,#avis p,.dem{animation-timing-function:step-end}}
+</style>
+</head>
+<body data-etat="charge" data-niveau="0">
+<div id="scene">
+<canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
+<div id="hud">
+  <div id="reperes" aria-hidden="true"></div>
+  <div id="zoneM" aria-label="Conduite"><div id="manche"><div id="tige"></div></div></div>
+  <div id="but"><strong id="butT"></strong><span id="butS"></span><div id="pas"></div></div>
+  <div id="chrono" class="calme" hidden><span id="chronoT"></span><b id="chronoV">2:00</b><div id="jauge"><u></u></div></div>
+  <div id="temoin" hidden><span>L’endroit que vous venez de quitter</span></div>
+  <div id="avis" role="status"></div><div id="parole" hidden></div>
+  <div id="demandes"></div><div id="sources" role="group" aria-label="Appareils allumés"></div><button id="demenager"></button>
+  <button id="replier" hidden>Repartir<small>R</small></button>
+  <button id="action" hidden><span id="actionT"></span><small>Espace</small></button>
+  <button class="outil" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<canvas id="plan" aria-hidden="true"></canvas>
+<div id="recit"><h2>Ce que l’adversaire a vu</h2><b id="recitC" hidden></b><p id="recitT" role="status"></p><button class="lien" id="passer">Passer</button></div>
+<main id="accueil" class="ecran">
+  <h1>Deux <br>minutes</h1>
+  <p id="devise">Trois missions courtes. Une seule règle, à découvrir en jouant.</p>
+  <div id="niveaux" role="group" aria-label="Choix du niveau"></div>
+  <p id="resume"></p>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a></div>
+  <p class="credit">Projet indépendant et non officiel. Situations fictives ; durées et distances inventées pour le jeu. Griffon : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adapté. CAESAR, décors et sons créés pour ces jeux.</p>
+</main>
+<section id="consigne" class="ecran"><h2 id="cNom"></h2><p id="cTexte"></p><ul id="cCmd"></ul><p id="cRegle"><b></b><span></span></p><div class="rang"><button class="cta" id="partir">Commencer</button><button class="lien" id="cRetour">Retour</button></div><p class="note" id="cTemps">Le temps est accéléré : deux minutes au chronomètre passent en 24 secondes.</p></section>
+<div id="noir"></div>
+<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien" id="qual"></button><button class="lien" id="effacer">Nouveau joueur : tout remettre à zéro</button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><span class="chev" id="etoiles"></span><p id="mention"></p><p id="leconFin"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="revoir">Revoir le ralenti</button><button class="lien" id="encore">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
+<div id="charge" role="status"><b>Deux minutes</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
+</div>
+<script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('tact')</script>
+<!--SCRIPTS-->
+</body>
+</html>
