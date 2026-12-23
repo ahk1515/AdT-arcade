@@ -1,0 +1,1 @@
+{"name":"aerocombat","version":"1.0.0","private":true,"scripts":{"construire":"node outils/construire.mjs","robot":"node outils/robot.mjs","test":"node outils/robot.mjs && node outils/tests.cjs"}}
