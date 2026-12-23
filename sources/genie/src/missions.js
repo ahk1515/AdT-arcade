@@ -93,3 +93,23 @@ const INDICES = {
   habitant: { nom: 'Un habitant fait signe', vu: 'Il s’arrête et lève la main.', rep: 'parler', bien: '« Ils ont creusé la nuit dernière, après le grand virage. » Le lieu est noté sur votre carte.', danger: 0, signal: 0 },
 };
 const MOYENS = { robot: ['Envoyer le robot', 'Il faut d’abord lever le doute à distance, sans exposer personne.'], engin: ['Appeler l’EBG', 'Un blindé avec lame et bras : idéal pour dégager, pas pour inspecter.'], contourner: ['Contourner', 'Contourner sans savoir, c’est risquer de tomber sur un second piège.'], parler: ['Aller lui parler', 'Il n’y a personne à qui parler ici.'] };
+
+/* ===== Consignes avant le départ ===== */
+const POSTE = { griffon: 'Vous conduisez un Griffon', ebg: 'Vous conduisez l’engin blindé du génie (EBG)', sprat: 'Vous conduisez le SPRAT, poseur de ponts', efa: 'Vous pilotez l’EFA, engin amphibie', egame: 'Vous conduisez l’EGAME, bouteur du génie', barrage: 'Vous commandez la section' };
+const CONSIGNE = {
+  itineraire: 'Roulez sous 15 km/h. L’écran de bord montre d’où vient l’écho. Quelque chose d’anormal ? Signalez-le, puis choisissez le bon moyen.',
+  deblai: 'Poussez les gravats et les épaves sur les côtés. Pour un tronc ou un bloc de béton, prenez-le avec le bras.',
+  pont: 'Avancez jusqu’au bord du vide, choisissez la longueur du pont, mettez-vous bien droit, puis lancez.',
+  fleuve: 'Descendez dans l’eau, dépliez l’engin, puis placez-le doucement sur l’emplacement orange. Le courant vous pousse.',
+  terrasse: 'Poussez les tas de terre jusqu’aux gabarits orange. Ils deviennent verts quand la hauteur est bonne.',
+  barrage: 'Choisissez un moyen en bas de l’écran, puis tracez-le en travers de la vallée. La ligne rouge montre le chemin adverse.',
+  crue: 'Poussez la terre dans les deux trous de la digue avant que l’eau monte. Une troisième brèche peut s’ouvrir.' };
+/* [clavier, doigt, effet] */
+const CMD = {
+  base: [['↑ ↓ ← →', 'Manche à gauche', 'Conduire']], vue: ['C', 'Bouton caméra', 'Changer de vue'],
+  itineraire: [['Espace', 'Signaler', 'Signaler ce qui est anormal']], deblai: [['R F', 'Flèches à droite', 'Lever ou baisser la lame'], ['Espace', 'Saisir', 'Prendre et déposer avec le bras']],
+  pont: [['Espace', 'Caler, Poser', 'Caler l’engin, puis poser le pont'], ['R F', 'Flèches à droite', 'Avancer ou reculer le pont']], fleuve: [['Espace', 'Déployer', 'Déplier les flotteurs'], ['R F', 'Flèches à droite', 'Pivoter à gauche ou à droite']],
+  terrasse: [['R F', 'Flèches à droite', 'Lever ou baisser la lame']], crue: [['R F', 'Flèches à droite', 'Lever ou baisser la lame']], barrage: [['1 2 3 4', 'Boutons du bas', 'Choisir un moyen'], ['Souris', 'Glisser', 'Tracer l’obstacle'], ['Espace', 'Tenir', 'Lancer la défense']] };
+const AIDES = {
+  itineraire: ['Avancez doucement et regardez les bas-côtés', 'L’écho orange de l’écran indique la direction'], robot: ['Avancez : le robot se dirige vers l’objet'], deblai: ['Lame à ras, poussez l’obstacle vers le côté', 'Suivez le repère orange'],
+  pont: ['Avancez vers le bord, puis centrez-vous sur la bande orange'], fleuve: ['Avancez tout droit vers l’eau', 'Petites impulsions : l’engin glisse sur l’eau'], terrasse: ['Placez-vous derrière un tas, puis poussez vers le gabarit', 'Reculez loin avant chaque passe'], crue: ['Placez-vous derrière un tas, puis poussez vers la brèche'], barrage: ['Choisissez un moyen en bas'] };
