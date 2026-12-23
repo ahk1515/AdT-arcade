@@ -170,7 +170,7 @@ const Engins = (() => {
     /* pieds stabilisateurs */
     const pieds = [[1.45, 2.0], [-1.45, 2.0], [1.45, -6.9], [-1.45, -6.9], [0, 8.25]].map(([x, z]) => { const p = new T.Group(); p.position.set(x, 1.0, z); c.add(p); piece(p, [cyl(.09, .09, 1.0, 'y', 0, -.1, 0, 10)], usee); piece(p, [cyl(.3, .34, .08, 'y', 0, -.62, 0, 14)], acier); piece(c, [boite(.26, .75, .26, x, 1.2, z)], vert); return p; });
     const poutre = new T.Group(); poutre.position.set(0, 1.9, -1.2); c.add(poutre); piece(poutre, [boite(.62, .3, 11.5, 0, 0, .3), barres(12, (i, t) => boite(.7, .06, .12, 0, .16, -5.2 + t * 11))], acier);
-    const maj = o => { R.forEach(r => { r.o.rotation.x = o.d / r.r; r.b.rotation.y = -(o.braque || 0) * r.dir * .32; r.b.position.y = r.r + (o.susp ? o.susp(r.x, r.z) : 0); }); pieds.forEach(p => { p.position.y = 1.0 - (o.pieds || 0) * .62; }); };
+    const maj = o => { R.forEach(r => { r.o.rotation.x = o.d / r.r; r.b.rotation.y = -(o.braque || 0) * r.dir * .32; r.b.position.y = r.r + (o.susp ? o.susp(r.x, r.z) : 0); }); pieds.forEach(p => { p.position.y = 1.34 - (o.pieds || 0) * .96; }); };
     maj({ d: 0 }); g.userData = { maj, poutre, corps: c, haut: 2.8, front: 8.1, large: 2.9, long: 7.6 }; return g;
   }
 

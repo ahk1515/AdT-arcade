@@ -77,10 +77,15 @@ const Terrain = (() => {
     function pousser(x, z, cap, large, bord, haut = 1.25) {
       if (!C) return 0; const s = Math.sin(cap), c = Math.cos(cap), nb = Math.ceil(large / C.p), p2 = C.p * C.p; let vol = 0, bute = 0; bac.fill(0);
       for (let i = 0; i <= nb; i++) for (let j = -1; j <= 1; j++) { const t = -large / 2 + i * large / nb, d = j * C.p * .5, k = noeud(x + s * d + c * t, z + c * d - s * t); if (k < 0) continue; const e = C.H[k] + C.D[k] - bord(t); if (e < .015) continue; if (e > haut) bute += e - haut; const v = -ajouter(C.x0 + k % C.nx * C.p, C.z0 + Math.floor(k / C.nx) * C.p, -Math.min(e, haut)); bac[i] += v; vol += v; }
-      if (vol) { for (let i = 0; i <= nb; i++) { if (!bac[i]) continue; const t = -large / 2 + i * large / nb; [.95, 1.4, 1.9].forEach((d, q) => ajouter(x + s * d + c * t * .97, z + c * d - s * t * .97, bac[i] * [.4, .36, .24][q])); } ebouler(x + s * 1.2, z + c * 1.2, large / 2 + 2.6, 2); }
+      if (vol) { for (let i = 0; i <= nb; i++) { if (!bac[i]) continue; const t = -large / 2 + i * large / nb; [.95, 1.4, 1.9].forEach((d, q) => { const kd = noeud(x + s * d + c * t * .86, z + c * d - s * t * .86); if (kd >= 0 && C.D[kd] > 1.9) d += 1.6; return ajouter(x + s * d + c * t * .86, z + c * d - s * t * .86, bac[i] * [.4, .36, .24][q]); }); } ebouler(x + s * 1.2, z + c * 1.2, large / 2 + 2.6, vol * p2 > .05 ? 3 : 2); }
       let mu = 0; for (let i = 0; i <= nb; i++) { const t = -large / 2 + i * large / nb; for (const d of [.8, 1.3, 1.8]) { const k = noeud(x + s * d + c * t, z + c * d - s * t); if (k >= 0) mu += Math.max(0, C.H[k] + C.D[k] - bord(t)) * large / nb * .5; } } return { vol: vol * p2, tas: mu, bute };
     }
-    return { P, C, Z0, Z1, route, cap, profil, coupures, rivieres, plats, brut, feuilles, remplir, sol, nature, noeud, ajouter, ebouler, tas, pousser, sale, axeR, axeC, demi };
+    /* Régalage : la terre meuble posée près d'un gabarit se met en forme sous sa crête, à volume constant. */
+    function regaler(x, z, nx, nz, base, h) {
+      let pris = 0, manque = 0; const A = [], B = []; for (let a = -2.5; a <= 2.5; a += C.p) for (let d = -5.5; d <= 5.5; d += C.p) { const k = noeud(x + nx * d - nz * a, z + nz * d + nx * a); if (k < 0) continue; const e = C.H[k] + C.D[k] - base - Math.max(0, Math.min(h, h + .22 - Math.abs(d) * TALUS * .92)); if (e > .03 && C.M[k] > 0) { const v = Math.min(C.M[k], e) * .16; A.push(k, v); pris += v; } else if (e < -.02 && Math.abs(a) < .8) { B.push(k, -e); manque -= e; } }
+      if (pris < .02 || manque < .02) return; const v = Math.min(pris, manque); for (const [L, t, s] of [[A, pris, -1], [B, manque, 1]]) for (let i = 0; i < L.length; i += 2) { const k = L[i]; ajouter(C.x0 + k % C.nx * C.p, C.z0 + Math.floor(k / C.nx) * C.p, s * L[i + 1] * v / t); }
+    }
+    return { P, C, Z0, Z1, regaler, route, cap, profil, coupures, rivieres, plats, brut, feuilles, remplir, sol, nature, noeud, ajouter, ebouler, tas, pousser, sale, axeR, axeC, demi };
   }
   return { creer };
 })();

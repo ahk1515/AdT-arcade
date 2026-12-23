@@ -6,6 +6,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `griffon/index.html` : Griffon Arcade 0.6 (un seul fichier, fonctionne aussi hors connexion)
 - `appui-feu/index.html` : Appui Feu 0.2
 - `leclerc/index.html` : Leclerc Tout-terrain, version 2
+- `genie/index.html` : Ouvrir la voie, les missions du génie, version 1
 - `sources/` : code de chaque jeu, à modifier
 
 ## Publier une mise à jour
@@ -41,6 +42,13 @@ Pour refabriquer les modèles du Leclerc et du Tigre (`outils/preparer_modeles.m
 Dans `sources/leclerc/src` : `parcours.js` (tracés, temps, annonces), `physique.js` (conduite), `relief.js` (terrain), `tactique.js` (défilements, chars adverses), `chef.js` (phrases du chef de char), `char.js` (montage du modèle), `decor.js`, `effets.js`, `son.js`, `jeu.js` (règles, commandes, caméras), `rendu.js` (image finale), `page.html` (textes et commandes).
 Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `leclerc/`. Tests : `npm test` (Playwright requis).
 
+## Modifier Ouvrir la voie
+
+Dans `sources/genie/src` : `missions.js` (lieux, textes, temps, métiers), `etapes.js` (règles de chaque mission), `terrain.js` (sol, terre que l'on creuse et pousse), `eaux.js` (crue), `engins.js` (matériels), `conduite.js` (pilotage, colonnes, objets poussés), `decor.js`, `effets.js`, `son.js`, `jeu.js` (déroulement, caméras, commandes), `page.html` (textes et commandes).
+Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu` et `sources/leclerc`. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
+
+Choix de conception : devant un objet suspect, le jeu s'arrête à la détection, à la prudence et au choix du bon moyen. Il ne montre ni fabrication ni neutralisation. Les engins sont des modèles simplifiés ; les chiffres viennent de sources publiques (ministère des Armées, constructeurs).
+
 ## Commandes de Griffon Arcade
 
 Sur téléphone, le jeu se joue en paysage. Si la rotation est verrouillée, l'image pivote seule. Pour le vrai plein écran sur iPhone, ajouter la page à l'écran d'accueil.
@@ -59,9 +67,9 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 
 ## Crédits
 
-- Griffon (Griffon Arcade et Appui Feu) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
+- Griffon (Griffon Arcade, Appui Feu et Ouvrir la voie) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
 - Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
-- Leclerc de Leclerc Tout-terrain : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
+- Leclerc de Leclerc Tout-terrain et d'Ouvrir la voie : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Moteur 3D : [Three.js](https://threejs.org), licence MIT
 - Police : Saira Condensed, licence SIL Open Font 1.1
 - Autres véhicules, décors, robots, personnages, sons et interfaces : créés pour ces jeux

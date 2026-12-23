@@ -3,7 +3,7 @@ const Conduite = (() => {
   const { borne, lisse, vers, pasVers, ecart } = Outils;
   const FICHES = {
     ebg: { nom: 'EBG', chenilles: 1, vmax: 11, recul: 5, acc: 4.2, tourne: .95, L: 2.4, l: 1.33, large: 3.55, lame: 3.95, haut: 1.15, son: 1 },
-    egame: { nom: 'EGAME', chenilles: 0, vmax: 10, recul: 7, acc: 4.6, tourne: 1.15, L: 1.7, l: 1.05, large: 3, lame: 3.2, haut: 1.1, son: .7 },
+    egame: { nom: 'EGAME', chenilles: 0, vmax: 9, recul: 7, acc: 5.2, tourne: 1.75, L: 1.7, l: 1.05, large: 3, lame: 3.2, haut: 1.5, son: .7 },
     sprat: { nom: 'SPRAT', chenilles: 0, vmax: 12, recul: 4, acc: 2.6, tourne: .5, L: 4.6, l: 1.24, large: 2.9, son: .8 },
     efa: { nom: 'EFA', chenilles: 0, vmax: 9, recul: 4, acc: 2.8, tourne: .6, L: 3.6, l: 1.45, large: 3.6, son: .75 },
     griffon: { nom: 'Griffon', chenilles: 0, vmax: 14, recul: 5, acc: 3.6, tourne: .72, L: 2.5, l: 1.1, large: 2.6, son: .6 },
@@ -21,7 +21,7 @@ const Conduite = (() => {
     const frein = Math.sign(but) !== Math.sign(e.v) && e.v ? 3 : 1; e.v = pasVers(e.v, but - Math.sin(e.tangage) * 2.2 * (gaz ? 1 : 0), dt * f.acc * (gaz ? frein : 1.7)); if (!gaz && Math.abs(e.v) < .05) e.v = 0;
     const dir = e.arret ? 0 : cmd.dir; e.braque = vers(e.braque, dir, 7, dt); const w = f.chenilles ? -e.braque * f.tourne * (1 - Math.abs(e.v) / f.vmax * .35) * (Math.abs(e.v) > .3 || Math.abs(dir) > .1 ? 1 : 0) * (gaz < 0 && e.v < 0 ? -1 : 1) : -e.braque * f.tourne * borne(e.v / 4.2, -1, 1);
     let cap = e.cap + w * dt; const s = Math.sin(cap), c = Math.cos(cap), nx = e.x + s * e.v * dt, nz = e.z + c * e.v * dt; e.bloque = 0;
-    if (libre && !libre(nx, nz, cap, e.v)) { e.bloque = 1; e.v *= -.12; if (libre(e.x, e.z, cap, 0)) e.cap = cap; } else { e.x = nx; e.z = nz; e.cap = cap; }
+    if (libre && !libre(nx, nz, cap, e.v)) { /* on glisse le long de l'obstacle plutôt que de rester collé */ const G = [[nx, nz, e.cap], [e.x, nz, cap], [nx, e.z, cap], [e.x, nz, e.cap], [nx, e.z, e.cap]].find(q => libre(...q)); if (G && Math.abs(e.v) > .2) { [e.x, e.z, e.cap] = G; e.v *= 1 - Math.min(1, dt * 3); } else { e.bloque = 1; e.v *= -.12; if (libre(e.x, e.z, cap, 0)) e.cap = cap; } } else { e.x = nx; e.z = nz; e.cap = cap; }
     e.d += e.v * dt; e.dg += (e.v + w * f.l) * dt; e.dd += (e.v - w * f.l) * dt; e.regime = vers(e.regime, borne(Math.abs(e.v) / f.vmax * .6 + e.gaz * .4 + e.charge * .1, 0, 1), 3, dt); poser(e, sol, dt);
   }
   /* Position d'un point du repère de l'engin dans le monde. */

@@ -3,7 +3,7 @@
 const Decor = (() => {
   const T = THREE, { lisse, bruit, fbm, hash, borne } = Outils;
   let graine = 7; const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }, entre = (a, b) => a + alea() * (b - a);
-  const VENT = { value: 0 }, SOLEIL = new T.Vector3(.62, .52, -.42).normalize(), LUM = { sol: { value: new T.Color(1, 1, 1) }, dir: { value: new T.Vector3() }, eclat: { value: 0 } };
+  const VENT = { value: 0 }, SOLEIL = new T.Vector3(.62, .52, -.42).normalize(), TAPIS = { value: new T.Vector3(0, 0, 99) }, LUM = { sol: { value: new T.Color(1, 1, 1) }, dir: { value: new T.Vector3() }, eclat: { value: 0 } };
 
   function peindre(geo, couleur, variation = 0) {
     const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, c = new T.Color(couleur), k = new Float32Array(n * 3);
@@ -50,8 +50,9 @@ const Decor = (() => {
   function matFeuille(map, seuil = .42) {
     const m = new T.MeshLambertMaterial({ map, alphaTest: seuil, side: T.DoubleSide });
     m.onBeforeCompile = s => {
-      s.uniforms.vent = VENT; const k = seuil < .4 ? '.34 * position.y' : '.0045 * position.y * position.y';
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float vent;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      s.uniforms.vent = VENT; s.uniforms.uTapis = TAPIS; const bas = seuil < .4, k = bas ? '.34 * position.y' : '.0045 * position.y * position.y';
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float vent; uniform vec3 uTapis;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${bas ? 'transformed *= 1. - smoothstep(uTapis.z * .68, uTapis.z * .97, distance(instanceMatrix[3].xz, uTapis.xy));' : ''}
         { vec3 o = instanceMatrix[3].xyz; float a = vent * 1.7 + o.x * .11 + o.z * .07, raf = .55 + .45 * sin(vent * .6 + o.x * .02 + o.z * .031); transformed.x += (sin(a) + .4 * sin(a * 2.7 + position.x * 2.)) * ${k} * raf; transformed.z += cos(a * .8) * ${k} * raf * .6; }`);
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     }; return m;
@@ -161,7 +162,7 @@ const Decor = (() => {
     /* À chaque image : ombres centrées sur l'action, finesse du sol selon la distance, terre remuée */
     function suivre(p, cam, dt, large = 34) {
       if (Math.abs(large - champ) > 4) { champ = large; Object.assign(soleil.shadow.camera, { left: -large, right: large, top: large, bottom: -large }); soleil.shadow.camera.updateProjectionMatrix(); }
-      const e = 2 * champ / Q.ombre * 4, cx = Math.round(p.x / e) * e, cz = Math.round(p.z / e) * e; soleil.position.set(cx, p.y, cz).addScaledVector(S, 110); soleil.target.position.set(cx, p.y, cz); LUM.dir.value.copy(vd.copy(S).transformDirection(cam.matrixWorldInverse)); tapis(p.x, p.z);
+      const e = 2 * champ / Q.ombre * 4, cx = Math.round(p.x / e) * e, cz = Math.round(p.z / e) * e; soleil.position.set(cx, p.y, cz).addScaledVector(S, 110); soleil.target.position.set(cx, p.y, cz); LUM.dir.value.copy(vd.copy(S).transformDirection(cam.matrixWorldInverse)); { const ax = p.x - cam.position.x, az = p.z - cam.position.z, d = Math.hypot(ax, az) || 1, k = Math.min(d, Q.tapis * .3) / d, gx = cam.position.x + ax * k, gz = cam.position.z + az * k; TAPIS.value.set(gx, gz, Q.tapis / 2 - 2); tapis(gx, gz); }
       const s = R.sale; if (s.x1 >= s.x0) { for (const m of vifs) { const f = m.userData.f; if (f.x <= s.x1 + 1 && f.x + f.t >= s.x0 - 1 && f.z <= s.z1 + 1 && f.z + f.t >= s.z0 - 1) { R.remplir(f); mouler(m); } } s.x0 = s.z0 = 1e9; s.x1 = s.z1 = -1e9; refaire += dt; }
       if (++tri % 12 === 0) for (const m of carreaux) { const f = m.userData.f; if (f.n < 32 || f.ch) continue; const d = Math.hypot(cam.position.x - f.x - f.t / 2, cam.position.y - m.geometry.boundingSphere.center.y, cam.position.z - f.z - f.t / 2) - f.t * .7, k = f.n === 64 ? (d < Q.fin ? 1 : d < Q.fin * 2.6 ? 2 : 4) : d < f.t * Q.fin * .035 ? 1 : d < f.t * Q.fin * .09 ? 2 : 4; if (k !== m.userData.pas) { m.userData.pas = k; m.geometry.setIndex(indexCarreau(f.n, k)); } }
     }
