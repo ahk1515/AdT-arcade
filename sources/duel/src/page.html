@@ -39,7 +39,7 @@ h1{font-weight:800;font-size:clamp(50px,7.4cqw,92px);line-height:.86;letter-spac
 svg.chev path{fill:currentColor;opacity:.28}svg.chev.pleine path{fill:#e2a72c;opacity:1}
 .modes{font-size:15px;line-height:1.25;opacity:.92}.credit{font-size:13px;line-height:1.25;opacity:.75}.credit a{color:inherit}
 .tact .souris,.doigt{display:none}.tact .doigt{display:inline}
-@container (max-height:560px){#accueil{gap:7px;padding-top:calc(8px + var(--hh));padding-bottom:calc(10px + var(--hb));width:60cqw}h1{font-size:34px}#chars button{padding:5px 4px 6px;font-size:16px}#chars small{font-size:12px}#detail{min-height:0}#devise{font-size:16.5px}#conseil{display:none}#jauges{font-size:13.5px;gap:0 8px}#jauges i{width:66px;height:6px}.choix{gap:5px 8px;font-size:14px;grid-template-columns:62px 1fr}.choix button{min-height:36px;font-size:15px;padding:3px 5px}#texteCarte{display:none}.modes,.credit{font-size:12px;line-height:1.15}#accueil .cta{font-size:22px;padding:11px 26px 12px}.lien{min-height:40px;font-size:16px;padding:5px 11px}}
+@container (max-height:560px){#detail{flex-shrink:0}#accueil{gap:7px;padding-top:calc(8px + var(--hh));padding-bottom:calc(10px + var(--hb));width:60cqw}h1{font-size:34px}#chars button{padding:5px 4px 6px;font-size:16px}#chars small{font-size:12px}#detail{min-height:0}#devise{font-size:16.5px}#conseil{display:none}#jauges{font-size:13.5px;gap:0 8px}#jauges i{width:66px;height:6px}.choix{gap:5px 8px;font-size:14px;grid-template-columns:62px 1fr}.choix button{min-height:36px;font-size:15px;padding:3px 5px}#texteCarte{display:none}.modes,.credit{font-size:12px;line-height:1.15}#accueil .cta{font-size:22px;padding:11px 26px 12px}.lien{min-height:40px;font-size:16px;padding:5px 11px}}
 @container (max-height:560px) and (max-width:720px){#accueil{width:70cqw;gap:5px;padding-right:18px}h1{font-size:28px}#detail{flex-shrink:0}#jauges{display:none}#chars button{font-size:15px;white-space:nowrap}.choix button{font-size:14px;white-space:nowrap;min-height:34px}.lien{font-size:15px;padding:5px 9px}#accueil .cta{padding:8px 20px 9px}}
 @container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;max-height:78cqh;padding-top:70px;padding-right:calc(18px + var(--hd));background:linear-gradient(to top,rgba(27,24,17,.95),rgba(27,24,17,.78) 74%,transparent)}h1{font-size:clamp(40px,12cqw,70px)}#chars button{font-size:16px}#jauges i{width:70px}}
 /* Tête haute */
@@ -90,6 +90,7 @@ svg.chev path{fill:currentColor;opacity:.28}svg.chev.pleine path{fill:#e2a72c;op
 </head>
 <body data-etat="charge">
 <div id="scene">
+<!--ACCUEIL-->
 <canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
 <div id="hud">
   <div id="lunette"></div><div id="secousse"></div>
@@ -112,7 +113,7 @@ svg.chev path{fill:currentColor;opacity:.28}svg.chev.pleine path{fill:#e2a72c;op
   <div id="detail"><div><p id="devise"></p><p id="conseil"></p></div><div id="jauges"></div></div>
   <div class="choix"><span>Terrain</span><div id="cCarte" role="group" aria-label="Terrain"></div><span>Partie</span><div id="cMode" role="group" aria-label="Type de partie"></div><span>Adversaire</span><div id="cNiveau" role="group" aria-label="Niveau de l'adversaire"></div></div>
   <p id="texteCarte"></p>
-  <div class="rang"><button class="cta" id="jouer">Combattre</button><button class="lien" id="aide">Comment gagner</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="etoilesC"></span></div>
+  <div class="rang"><button class="cta" id="jouer">Combattre</button><button class="lien" id="aide">Comment gagner</button><button class="lien" id="reglages">Réglages</button><span id="etoilesC"></span></div>
   <p class="credit">Projet indépendant et non officiel ; valeurs inventées pour l'équilibre du jeu. Leclerc : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">« Char Leclerc » par andertan</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adapté pour le jeu. Autres chars, terrains et sons créés pour ce jeu.</p>
 </main>
 <div id="noir"></div>
@@ -122,7 +123,7 @@ svg.chev path{fill:currentColor;opacity:.28}svg.chev.pleine path{fill:#e2a72c;op
   <div><svg viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="66" rx="70" ry="34" fill="rgba(124,200,255,.16)" stroke="#7cc8ff" stroke-width="5" stroke-dasharray="12 7"/><path d="M100 66V20l30 10l-30 10" fill="#7cc8ff" stroke="#7cc8ff" stroke-width="4" stroke-linejoin="round"/></svg><b>Détruisez, ou tenez le centre</b><p>Détruisez tous les adversaires, ou restez seul 40 secondes dans le cercle central. Après 5 minutes, le camp le moins abîmé gagne.</p></div>
   </div><p id="touches"><span class="souris">ZQSD ou flèches : conduire. Souris : viser. Clic gauche : tirer. Clic droit ou Maj : lunette, molette pour grossir. G : fumigènes. Espace : frein. P : pause.</span><span class="doigt">Pouce gauche : conduire. Glissez le pouce droit pour viser, puis touchez Feu. Le bouton rond ouvre la lunette.</span></p><div class="rang"><button class="cta" id="jouerFiche">Combattre</button><button class="lien" id="fermerFiche">Fermer</button></div></section>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien sens"></button><button class="lien inv"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien sens"></button><button class="lien inv"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien sens"></button><button class="lien inv"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
 <section id="fin" class="ecran plein"><h2 id="titreFin"></h2><p id="mention"></p><div id="etoiles"></div><dl id="bilan"></dl><div class="rang"><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Changer de char ou de terrain</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Duel de chars</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>

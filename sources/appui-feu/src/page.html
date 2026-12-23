@@ -86,7 +86,7 @@ h1,h2{font-weight:800;line-height:.92}
 #bilan{border-collapse:collapse;font-size:clamp(15px,2.9cqh,18px);line-height:1.18;text-align:left}#bilanBoite{max-height:46cqh;overflow:auto;touch-action:pan-y;max-width:100%}#bilan th{font-weight:600;font-size:14px;opacity:.7;padding:2px 14px 4px}#bilan td{padding:5px 14px;border-top:1px solid rgba(246,234,208,.16)}#bilan td:last-child,#bilan th:last-child{text-align:right;font-weight:800}#bilan .v3{color:var(--bon)}#bilan .v2{color:var(--moyen)}#bilan .v1{color:#f4a261}#bilan .v0,#bilan .v-1{color:var(--hostile)}
 #panneau:not([hidden]){display:flex;z-index:5;background:rgba(20,21,16,.96)}
 #charge{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;background:var(--fond)}[data-etat=charge] #charge{display:grid}#charge b{font-weight:800;font-size:44px;line-height:1}#charge i{width:180px;height:3px;margin-top:10px;background:linear-gradient(90deg,transparent,#ff6a13,transparent) 0/50% 100% no-repeat #34362e;animation:charge 1s linear infinite}@keyframes charge{0%{background-position:-100% 0}100%{background-position:200% 0}}
-@container (max-height:430px){#accueil .credit{font-size:12px}#section span{display:none}.cta{font-size:22px;padding:12px 24px;min-height:48px}.plein{gap:9px}#carnet{gap:4px;padding-top:calc(6px + var(--hh));padding-bottom:calc(6px + var(--hb))}#carnet h2{font-size:26px}#carnet .cta{min-height:44px;padding:9px 22px}#onglets button{height:46px}#fNote{font-size:12px!important;line-height:1.15}#fChiffres dd{font-size:19px}}
+@container (max-height:430px){#accueil h1{font-size:40px;line-height:1}#accueil h1 br{display:none}#accueil .credit{font-size:12px}#section span{display:none}.cta{font-size:22px;padding:12px 24px;min-height:48px}.plein{gap:9px}#carnet{gap:4px;padding-top:calc(6px + var(--hh));padding-bottom:calc(6px + var(--hb))}#carnet h2{font-size:26px}#carnet .cta{min-height:44px;padding:9px 22px}#onglets button{height:46px}#fNote{font-size:12px!important;line-height:1.15}#fChiffres dd{font-size:19px}}
 /* Fenêtre haute et étroite : téléphone tenu droit à l'accueil, ou petite fenêtre */
 @container (max-aspect-ratio:1/1){#accueil{width:100%;inset:auto 0 0 0;padding-top:110px;background:linear-gradient(to top,rgba(20,21,16,.94),rgba(20,21,16,.72) 70%,transparent)}#accueil h1{font-size:clamp(58px,20cqw,110px)}.volet{width:100%;inset:auto 0 0 0;max-height:66cqh;justify-content:flex-start}#ruban{display:none}#radio{width:88cqw}#avis{max-width:92cqw;bottom:calc(var(--m) + var(--hb) + 176px)}#barre{flex-wrap:wrap}#barre button{flex:0 0 23%!important}#barre .optique:last-of-type{margin-right:0}#fiche{top:120px}#retour{top:120px;width:42cqw}#bilan td,#bilan th{padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}#radio.go{animation-duration:5.5s!important}}
@@ -104,14 +104,15 @@ h1,h2{font-weight:800;line-height:.92}
   <symbol id="i-ir" viewBox="0 0 64 48"><path d="M18 42c-7-7 7-11 0-19s6-10 0-17M32 42c-7-7 7-11 0-19s6-10 0-17M46 42c-7-7 7-11 0-19s6-10 0-17"/></symbol>
 </defs></svg>
 <div id="scene">
+<!--ACCUEIL-->
 <canvas id="vue" aria-label="Vue 3D de la vallée"></canvas>
 
 <main id="accueil" class="ecran">
-  <h1>Appui<br>Feu</h1>
+  <h1>Appui <br>Feu</h1>
   <p class="sous">Vous êtes le fantassin qui observe. À vous de demander le bon moyen, au bon moment.</p>
   <div id="missions" role="group" aria-label="Choix de la phase"></div>
   <div><p id="nomMission"></p><p id="texteMission"></p></div>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="ouvrirCarnet">Les moyens</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="ouvrirCarnet">Les moyens</button><button class="lien" id="reglages">Réglages</button><span id="record"></span></div>
   <p class="credit">Projet indépendant et non officiel. Modèles 3D adaptés : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">Char Leclerc</a> par andertan, <a href="https://sketchfab.com/3d-models/eurocopter-ec665-tigre-81ab6a12ef9d4e1ba070f51c57a3fb6e" target="_blank" rel="noopener">Eurocopter EC665 Tigre</a> par perceval-66, <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed" target="_blank" rel="noopener">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">licences CC BY 4.0</a>. Soldats d’après <a href="https://grab3d.com/models/characters/female-soldier" target="_blank" rel="noopener">Female Soldier</a> de Grab3D, CC0.</p>
 </main>
 
@@ -144,8 +145,8 @@ h1,h2{font-weight:800;line-height:.92}
 </div>
 <div id="voile"></div><div id="noir"></div>
 
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien sens"></button><button class="lien" id="quitter">Accueil</button></div></section>
-<section id="fin" class="ecran plein"><div id="finHaut"><h2 id="titreFin"></h2><span id="etoiles" class="chev"></span><span id="final"></span></div><p id="mention"></p><div id="bilanBoite"><table id="bilan"></table></div><div class="rang"><button class="cta" id="suivante">Phase suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="finAccueil">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien sens"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
+<section id="fin" class="ecran plein"><div id="finHaut"><h2 id="titreFin"></h2><span id="etoiles" class="chev"></span><span id="final"></span></div><p id="mention"></p><div id="bilanBoite"><table id="bilan"></table></div><div class="rang"><button class="cta" id="suivante">Phase suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="finAccueil">Menu du jeu</button></div></section>
 <section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien sens"></button><button class="lien son"></button><button class="lien image"></button></div><p>Image belle : tous les détails, pour un ordinateur ou un téléphone récent. Image légère : plus fluide. Le jeu redémarre quand on en change.</p><p class="souris">Glisser ou flèches : observer. Z ou molette : jumelles. V : infrarouge. 1 à 6 : demander un moyen. N : ne pas tirer. Tab : contact suivant. P : pause.</p><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l’écran d’accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
 <section id="panne" class="ecran plein"><h2>L’affichage 3D n’a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 <div id="charge" role="status"><b>Appui Feu</b><span>Préparation de la vallée</span><i></i></div>

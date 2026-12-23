@@ -1,0 +1,11 @@
+<!-- Bouton « Accueil », commun à tous les jeux : ramène au menu du site. Visible à l'écran de départ, en pause et à la fin. Chaque jeu l'affiche quand il est rangé dans le site. -->
+<style>
+.versAccueil{position:absolute;z-index:6;right:calc(14px + var(--hd,0px));top:calc(14px + var(--hh,0px));display:none;align-items:center;gap:8px;min-height:46px;padding:8px 16px 8px 12px;border-radius:4px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:19px;line-height:1;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.versAccueil svg{width:22px;height:22px;fill:currentColor}.versAccueil:active{background:#fff}.versAccueil:focus-visible{outline:3px solid #fff;outline-offset:3px}
+:is([data-etat=accueil],[data-etat=pause],[data-etat=fin],[data-etat=panne]) .versAccueil:not([hidden]){display:flex}
+/* Téléphone droit : le titre du jeu passe sous le bouton */
+@container (max-aspect-ratio:1/1){#accueil h1{top:calc(72px + var(--hh,0px))}}
+/* Un panneau ouvert par-dessus a déjà son propre retour */
+#scene:has(section:is(#panneau,#aide,#fiche,#album):not([hidden])) .versAccueil{display:none!important}
+</style>
+<a class="versAccueil" id="collection" href="../index.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.500h3V21h5.500v-6h3v6H19v-9.500h3z"/></svg>Accueil</a>

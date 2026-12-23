@@ -114,6 +114,18 @@ h1{font-weight:800;font-size:clamp(56px,9vw,112px);line-height:.84;letter-spacin
 </head>
 <body data-etat="charge">
 <div id="scene" data-vision="jour">
+<!-- Bouton « Accueil », commun à tous les jeux : ramène au menu du site. Visible à l'écran de départ, en pause et à la fin. Chaque jeu l'affiche quand il est rangé dans le site. -->
+<style>
+.versAccueil{position:absolute;z-index:6;right:calc(14px + var(--hd,0px));top:calc(14px + var(--hh,0px));display:none;align-items:center;gap:8px;min-height:46px;padding:8px 16px 8px 12px;border-radius:4px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:19px;line-height:1;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.versAccueil svg{width:22px;height:22px;fill:currentColor}.versAccueil:active{background:#fff}.versAccueil:focus-visible{outline:3px solid #fff;outline-offset:3px}
+:is([data-etat=accueil],[data-etat=pause],[data-etat=fin],[data-etat=panne]) .versAccueil:not([hidden]){display:flex}
+/* Téléphone droit : le titre du jeu passe sous le bouton */
+@container (max-aspect-ratio:1/1){#accueil h1{top:calc(72px + var(--hh,0px))}}
+/* Un panneau ouvert par-dessus a déjà son propre retour */
+#scene:has(section:is(#panneau,#aide,#fiche,#album):not([hidden])) .versAccueil{display:none!important}
+</style>
+<a class="versAccueil" id="collection" href="../index.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.500h3V21h5.500v-6h3v6H19v-9.500h3z"/></svg>Accueil</a>
+
 <svg id="cabine" viewBox="0 0 1600 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="tole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4d43"/><stop offset=".55" stop-color="#33352e"/><stop offset="1" stop-color="#1b1c18"/></linearGradient>
@@ -147,7 +159,7 @@ h1{font-weight:800;font-size:clamp(56px,9vw,112px);line-height:.84;letter-spacin
   <div id="missions" role="group" aria-label="Choix de la mission"></div>
   <p id="nomMission"></p>
   <p class="intro" id="texteMission"></p>
-  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="reglages">Réglages</button><span id="record"></span></div>
   <p class="modes"><span class="souris">Joystick, souris ou flèches pour viser. Clic ou espace pour tirer. Z : zoom. V : jour, IR, IL. P : pause.</span><span class="doigt">Se joue en paysage : joystick à gauche, tir à droite.</span></p>
   <p class="credit" style="pointer-events:auto">Véhicule : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">VBMR Griffon Low Poly</a> par <a href="https://sketchfab.com/Waroxed" target="_blank" rel="noopener">Waroxed</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, modèle adapté pour le jeu.</p>
 </main>
@@ -184,7 +196,7 @@ h1{font-weight:800;font-size:clamp(56px,9vw,112px);line-height:.84;letter-spacin
 </div>
 
 <section id="brief"><canvas id="plan" width="900" height="640" aria-label="Carte de la zone"></canvas><div><small id="opNom">Opération Crécerelle</small><h2 id="opTitre"></h2><small id="opInfos"></small><dl id="opOrdre"></dl><div class="rang"><button class="cta" id="partir">Départ</button><button class="lien" id="annuler">Retour</button></div></div></section>
-<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien inv"></button><button class="lien sens"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien inv"></button><button class="lien sens"></button><button class="lien" id="quitter">Menu du jeu</button></div></section>
 <section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final">0</div><p id="mention"></p><dl id="bilan"></dl><div class="rang"><button class="cta" id="suivante">Phase suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Voir le véhicule</button></div></section>
 <section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
 

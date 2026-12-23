@@ -8,4 +8,4 @@ const s = t => '<script>\n' + t.replace(/<\/script/g, '<\\/script') + '\n</scrip
 const modele = `const MODELE={infos:${r(LEC + 'modele/leclerc.json', 'utf8')},bin:"${r(LEC + 'modele/leclerc.bin').toString('base64')}",camo:"data:image/jpeg;base64,${r(LEC + 'modele/camo.jpg').toString('base64')}"};`;
 const communs = ['relief', 'physique', 'char', 'decor', 'effets', 'rendu'].map(n => r(`${LEC}src/${n}.js`, 'utf8')), propres = ['chars', 'arene', 'combat', 'ia', 'modeles', 'monde', 'son', 'jeu'].map(n => r(`src/${n}.js`, 'utf8'));
 const js = [lib, modele, ...communs, ...propres].map(s).join('\n');
-const h = r('src/page.html', 'utf8').replace('/*POLICES*/', () => pol).replace('<!--SCRIPTS-->', () => js); w('index.html', h); console.log((h.length / 1024 | 0) + ' Ko');
+const h = r('src/page.html', 'utf8').replace('/*POLICES*/', () => pol).replace('<!--ACCUEIL-->', () => r('../commun/accueil.html', 'utf8')).replace('<!--SCRIPTS-->', () => js); w('index.html', h); console.log((h.length / 1024 | 0) + ' Ko');
