@@ -4,7 +4,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 
 - `index.html` : page d'accueil, avec le choix du jeu
 - `griffon/index.html` : Griffon Arcade 0.6 (un seul fichier, fonctionne aussi hors connexion)
-- `appui-feu/index.html` : Appui Feu 0.2
+- `appui-feu/index.html` : Appui Feu 0.3
 - `leclerc/index.html` : Leclerc Tout-terrain, version 2
 - `aerocombat/index.html` : Aérocombat, une école de pilotage et 7 missions en Caïman et en Tigre, à la première personne
 - `genie/index.html` : Ouvrir la voie, 8 missions du génie
@@ -35,10 +35,10 @@ Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `gr
 
 ## Modifier Appui Feu
 
-Dans `sources/appui-feu/src` : `missions.js` (phases), `regles.js` (choix du bon moyen), `terrain.js` et `vegetation.js` (vallée), `atmosphere.js` (ciel et lumière), `optique.js` (image finale), `engins.js` et `modele-*.js` (matériels et soldats), `signaux.js` et `poussiere.js` (effets et sons), `jeu.js` (déroulement, commandes), `page.html` (textes et commandes).
+Dans `sources/appui-feu/src` : `missions.js` (phases), `regles.js` (choix du bon moyen), `terrain.js` et `vegetation.js` (vallée), `atmosphere.js` (ciel et lumière), `optique.js` (image finale), `engins.js`, `soldats.js` et `modele-*.js` (matériels et soldats), `signaux.js` et `poussiere.js` (effets et sons), `jeu.js` (déroulement, commandes), `page.html` (textes et commandes).
 Le jeu réutilise des fichiers de `sources/griffon` : lancer d'abord `npm install` dans ce dossier. Ensuite, dans `sources/appui-feu` : `npm run construire`, puis copier `index.html` dans `appui-feu/`. Tests : `npm test` (Playwright requis).
 
-Pour refabriquer les modèles du Leclerc et du Tigre (`outils/preparer_modeles.mjs`), télécharger d'abord les fichiers d'origine, trop lourds pour ce dépôt, depuis les liens des crédits.
+Pour refabriquer les modèles du Leclerc et du Tigre (`outils/preparer_modeles.mjs`) ou des soldats (`outils/soldat/LISEZMOI.md`), télécharger d'abord les fichiers d'origine, trop lourds pour ce dépôt, depuis les liens des crédits.
 
 ## Modifier Leclerc Tout-terrain
 
@@ -53,7 +53,7 @@ Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` : lan
 ## Modifier Ouvrir la voie
 
 Dans `sources/genie/src` : `missions.js` (lieux, textes, temps, métiers), `etapes.js` (règles de chaque mission), `terrain.js` (sol, terre que l'on creuse et pousse), `eaux.js` (crue), `engins.js` (matériels), `cabine.js` (vue du conducteur : poste de chaque engin, écran de bord, pare-brise), `ciel.js` (nuages, soleil, montagnes), `miroir.js` (reflets de la rivière), `rendu.js` (image finale, rayons du soleil), `conduite.js` (pilotage, colonnes, objets poussés), `decor.js`, `effets.js`, `son.js`, `jeu.js` (déroulement, caméras, commandes), `page.html` (textes et commandes).
-Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu`. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
+Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` ; ses soldats (`modele-soldat.js`) servent aussi à Deux minutes. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
 
 Choix de conception : devant un objet suspect, le jeu s'arrête à la détection, à la prudence et au choix du bon moyen. Il ne montre ni fabrication ni neutralisation. Les engins sont des modèles simplifiés ; les chiffres viennent de sources publiques (ministère des Armées, constructeurs).
 
@@ -67,7 +67,7 @@ Les règles ne dépendent pas de l'affichage et chaque char obéit à une simple
 ## Modifier Deux minutes
 
 Dans `sources/deux-minutes/src` : `regles.js` (repérage, compte à rebours, règles des trois niveaux), `lieux.js` (lieux et textes), `materiels.js` (CAESAR, antennes, moto, drone), `scenes.js` (ce que l'on voit, ondes, explosions), `son.js`, `jeu.js` (déroulement, caméra, commandes, ralenti), `page.html` (textes et commandes).
-Le jeu réutilise des fichiers de `sources/genie`, `sources/griffon` et `sources/appui-feu`. Ensuite, dans `sources/deux-minutes` : `npm install`, `npm run construire`, puis copier `index.html` dans `deux-minutes/`. Tests : `npm test` (Playwright requis) : un pilote automatique gagne les trois niveaux.
+Le jeu réutilise des fichiers de `sources/genie` et `sources/griffon`. Ensuite, dans `sources/deux-minutes` : `npm install`, `npm run construire`, puis copier `index.html` dans `deux-minutes/`. Tests : `npm test` (Playwright requis) : un pilote automatique gagne les trois niveaux.
 
 Choix de conception : la première partie de chaque niveau se joue sans chronomètre, pour se faire surprendre ; un ralenti explique ensuite. « Nouveau joueur », dans les réglages, remet tout à zéro. Situations fictives : durées et distances sont inventées. Le jeu ne montre aucune méthode réelle de localisation, de brouillage ou de réglage de tir.
 
@@ -90,7 +90,7 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 ## Crédits
 
 - Griffon (Griffon Arcade, Appui Feu, Aérocombat, Ouvrir la voie et Deux minutes) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
-- Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
+- Leclerc, Tigre et soldats d'Appui Feu : auteurs, licences et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
 - Leclerc de Leclerc Tout-terrain, d'Ouvrir la voie et de Duel de chars : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Tigre et Griffon d'Aérocombat : mêmes modèles, détails dans [`aerocombat/CREDITS.md`](aerocombat/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
 - CAESAR de Deux minutes : modèle simplifié créé pour ce jeu

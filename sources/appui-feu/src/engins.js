@@ -1,5 +1,5 @@
 /* ===== ENGINS : moyens amis, robots adverses, véhicules civils =====
-   Tout est modelé ici, sauf le Griffon et les soldats, repris de Griffon Arcade.
+   Tout est modelé ici, sauf le Griffon, le Leclerc, le Tigre et les soldats.
    Convention : l'avant regarde +z, les roues touchent y = 0, l'unité est le mètre. */
 const Engins = (() => {
   const T = THREE, P = Math.PI;
@@ -94,35 +94,15 @@ const Engins = (() => {
     const b = new T.Object3D(); b.name = 'bouche'; b.position.set(0, 0, 2.1); can.add(b); Object.assign(g.userData, { canon: can, bouche: b, haut: 3 }); return g;
   }
 
-  /* ---------- Soldats : treillis français, bariolage Centre-Europe ---------- */
-  const treillis = new T.MeshStandardMaterial({ roughness: .94, metalness: 0 }); treillis.userData = { chaud: '#8f8f8f', env: .35 }; mats.push(treillis);
-  treillis.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 teinte; varying vec4 vT; varying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = teinte; vLoc = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vT; varying vec3 vLoc;
-      float hS(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-      float nS(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hS(i), hS(i + vec3(1,0,0)), f.x), mix(hS(i + vec3(0,1,0)), hS(i + vec3(1,1,0)), f.x), f.y), mix(mix(hS(i + vec3(0,0,1)), hS(i + vec3(1,0,1)), f.x), mix(hS(i + vec3(0,1,1)), hS(i + vec3(1,1,1)), f.x), f.y), f.z); }
-      float tache(vec3 p, float g){ p += (nS(p * 2.7 + g) - .5) * .55; return nS(p + g) * .68 + nS(p * 2.6 + g * 3.) * .32; }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 q = vLoc * vec3(7.5, 14., 7.5), k = vec3(.330, .285, .170); k = mix(k, vec3(.088, .118, .046), smoothstep(.49, .51, tache(q, 3.))); k = mix(k, vec3(.125, .066, .034), smoothstep(.555, .575, tache(q * .95, 17.))); k = mix(k, vec3(.022, .023, .019), smoothstep(.60, .62, tache(q * vec3(1.1, 1.5, 1.1), 41.)));
-        vec3 t = vT.rgb * vT.rgb; float trame = .93 + .14 * hS(floor(vLoc * 700.)); diffuseColor.rgb = mix(t, t * k * 1.12, vT.a) * trame; }`);
-  };
-  const moulesS = {};
-  /* pose : 'jumelles' ou 'fusil' ; radio : antenne souple sur le sac. */
-  function soldat(pose, radio) {
-    if (!moulesS[pose]) { const d = MODELE_SOLDAT.pieces[pose], q = octets(d.p, Uint16Array), p = new Float32Array(q.length), g = new T.BufferGeometry(); for (let i = 0; i < q.length; i++) p[i] = d.m[i % 3] + q[i] / 65535 * d.e[i % 3]; g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(octets(d.n, Int8Array), 3, true)); g.setAttribute('teinte', new T.BufferAttribute(octets(d.c, Uint8Array), 4, true)); g.setIndex(new T.BufferAttribute(octets(d.i, Uint16Array), 1)); moulesS[pose] = g; }
-    const g = new T.Group(); monter(g, moulesS[pose], treillis);
-    if (pose === 'fusil') { const f = new T.Group(); f.position.set(-.075, 1.075, .14); f.rotation.set(-.03, .16, 0, 'YXZ'); g.add(f); piece(f, [boite(.042, .062, .22, 0, .01, .10), boite(.036, .052, .26, 0, .018, .33), cyl(.009, .009, .24, 'z', 0, .022, .56, 8), cyl(.013, .013, .05, 'z', 0, .022, .68, 8), boite(.030, .12, .055, 0, -.075, .15, -.12), boite(.028, .09, .035, 0, -.055, .03, .3), boite(.034, .085, .06, 0, .0, -.12), cyl(.014, .014, .12, 'z', 0, .008, -.05, 8), boite(.036, .042, .075, 0, .078, .12), cyl(.021, .021, .05, 'z', 0, .08, .13, 10), boite(.02, .07, .03, 0, -.04, .40)], arme, 1); }
-    if (radio) piece(g, [cyl(.004, .007, .85, 'y', 0, 0, 0, 5).rotateX(-.16).translate(.13, 1.60, -.33), cyl(.013, .013, .07, 'y', .13, 1.2, -.26, 8)], arme, 1);
-    return g;
-  }
+  /* ---------- Soldats : voir soldats.js ---------- */
+  function soldat(pose, sac, loin, taille, carrure) { for (const m of Soldats.preparer()) if (!mats.includes(m)) mats.push(m); return Soldats.creer(pose, sac, loin, taille, carrure); }
 
   /* ---------- Akeron MP : poste de tir et ses deux servants ---------- */
   function akeron() {
-    const g = new T.Group(), can = new T.Group(); can.position.set(0, .98, .25); g.add(can);
+    const g = new T.Group(), can = new T.Group(); can.position.set(0, 1.03, .25); g.add(can);
     piece(can, [cyl(.075, .075, 1.12, 'z', 0, .06, .1, 20), cyl(.098, .098, .10, 'z', 0, .06, .66, 20), cyl(.098, .098, .12, 'z', 0, .06, -.46, 20), cyl(.081, .081, .03, 'z', 0, .06, .3, 20), cyl(.081, .081, .03, 'z', 0, .06, -.15, 20), boite(.03, .05, .5, 0, .15, .1)], tube, 1); piece(can, [boite(.17, .20, .30, -.19, .06, .05), boite(.12, .10, .16, -.19, .06, -.17), cyl(.036, .044, .07, 'z', -.19, .065, -.28, 14), boite(.10, .12, .12, 0, -.06, 0), boite(.18, .025, .03, .1, -.09, -.16), boite(.025, .10, .03, .19, -.10, -.16)], arme, 1); piece(can, [cyl(.055, .055, .012, 'z', -.215, .08, .205, 18), cyl(.026, .026, .012, 'z', -.135, .10, .205, 14)], vitre, 1);
-    piece(g, [...[0, 1, 2].map(i => cyl(.013, .018, 1.0, 'y', 0, -.45, 0, 7).rotateX(.5).rotateY(i * 2.094 + .5).translate(0, .84, .25)), cyl(.045, .05, .12, 'y', 0, .85, .25, 12)], arme, 1);
-    const a = soldat('jumelles'), b = soldat('fusil', 1); a.position.set(-.19, -.21, -.36); a.rotation.y = .06; b.position.set(.95, 0, -.55); b.rotation.y = .3; g.add(a, b);
+    piece(g, [...[0, 1, 2].map(i => cyl(.013, .018, 1.06, 'y', 0, -.48, 0, 7).rotateX(.5).rotateY(i * 2.094 + .5).translate(0, .89, .25)), cyl(.045, .05, .12, 'y', 0, .90, .25, 12)], arme, 1);
+    const a = soldat('tireur'), b = soldat('f_jumelles', 1, 0, 1.0); a.position.set(-.19, 0, -.61); b.position.set(1.45, 0, -.35); b.rotation.y = .2; g.add(a, b);
     piece(g, [cyl(.095, .095, 1.2, 'z', 1.75, .11, -.2, 16), cyl(.095, .095, 1.2, 'z', 1.98, .11, -.25, 16), cyl(.11, .11, .09, 'z', 1.75, .11, .4, 16), cyl(.11, .11, .09, 'z', 1.98, .11, .35, 16)], tube, 2); const o = new T.Object3D(); o.name = 'bouche'; o.position.set(0, .06, .9); can.add(o); g.userData = { canon: can, bouche: o, haut: 1.4 }; return g;
   }
 
@@ -186,6 +166,6 @@ const Engins = (() => {
   const brule = M({ color: '#1c1a17', roughness: 1 }, '#c4c4c4'); function carboniser(g) { g.traverse(o => { if (o.isMesh && o.material !== flou) o.material = o.material === oeil ? noir : brule; if (o.isSprite) o.visible = false; }); }
   function chaleur(ir) { for (const m of mats) { m.emissive.set(ir ? m.userData.chaud : '#000'); m.envMapIntensity = ir ? 0 : m.userData.env; } }
   function reflets(t) { mats.forEach(m => { m.envMap = t; m.envMapIntensity = m.userData.env; m.needsUpdate = true; }); }
-  function nuit(v) { mats.forEach(m => { m.userData.env = v ? .03 : .85; m.envMapIntensity = m.userData.env; }); }
+  function nuit(v) { mats.forEach(m => { m.userData.env = v ? .03 : m.userData.jour ?? .85; m.envMapIntensity = m.userData.env; }); }
   return { leclerc, caesar, mepac, akeron, tigre, drone, charRobot, camionRobot, obusierRobot, solairRobot, bunker, tracteur, minibus, abri, robotLeger, copie, carboniser, soldat, missile, chaleur, reflets, nuit };
 })();

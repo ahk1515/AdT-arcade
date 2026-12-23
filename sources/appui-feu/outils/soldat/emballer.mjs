@@ -1,0 +1,23 @@
+// Dernière étape du soldat : mailles posées et textures -> src/modele-soldat.js
+// Usage : MODULES=<dossier avec meshoptimizer> node outils/soldat/emballer.mjs <dossier de travail>
+import { readFileSync as r, writeFileSync as w } from 'fs'; import { deflateSync } from 'zlib'; import { createRequire } from 'module';
+const { MeshoptSimplifier: S, MeshoptEncoder: E } = createRequire(process.env.MODULES + '/x.js')('meshoptimizer'); await S.ready; await E.ready;
+const D = process.argv[2] + '/', B = D + 'brut/', lire = (n, T) => { const b = r(B + n); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, info = JSON.parse(r(B + 'info.json', 'utf8'));
+const LEGER = { corps: .36, equip: .42 }, PARTS = ['cou', 'audio', 'feuilles', 'sac', 'fusil', 'jumelles'];
+/* Écarts successifs, octets de poids fort et faible séparés : la compression y gagne moitié. */
+const tasser = (a, pas) => { const n = a.length, h = new Uint8Array(n * (a.BYTES_PER_ELEMENT)); const N = a.BYTES_PER_ELEMENT, M = 2 ** (8 * N); let k = 0; for (let c = 0; c < pas; c++) { let p = 0; for (let i = c; i < n; i += pas, k++) { let d = (a[i] - p + M) % M; p = a[i]; d = d >= M / 2 ? (M - d) * 2 - 1 : d * 2; for (let o = 0; o < N; o++) h[k + o * n] = (d >>> (8 * o)) & 255; } } return deflateSync(h, { level: 9 }).toString('base64'); };
+const oct = (x, y, z) => { const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; let u = x / s, v = y / s; if (z < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)]; return [Math.round((u * .5 + .5) * 255), Math.round((v * .5 + .5) * 255)]; };
+const out = { os: info.os, parents: info.parents, parts: PARTS, mailles: {}, poses: {} }, ordre = {};
+for (const m of ['corps', 'equip']) {
+  const n = info[m].pts, I = lire(m + '.i', Uint32Array), part = lire(m + '.part', Uint32Array), P = lire('debout_' + m + '.p', Float32Array), U = lire(m + '.u', Uint16Array), W = lire(m + '.w', Uint8Array), O = lire(m + '.b', Uint8Array);
+  const groupes = []; for (let i = 0; i < part.length; i++) { const k = part[i]; (groupes[k] ??= []).push(I[i * 3], I[i * 3 + 1], I[i * 3 + 2]); }
+  const fins = [], legers = [], bornesF = [], bornesL = []; for (const g of groupes) { const f = new Uint32Array(g), c = new Uint32Array(f); const [s] = m === 'equip' && g === groupes[2] ? [f] : S.simplify(f, P, 3, Math.floor(f.length * LEGER[m] / 3) * 3, .02, ['LockBorder'].slice(1)); fins.push(...c); legers.push(...s); bornesF.push(fins.length); bornesL.push(legers.length); }
+  const tout = new Uint32Array([...fins, ...legers]), vu = new Int32Array(n).fill(-1), ordi = []; for (const i of tout) if (vu[i] < 0) { vu[i] = ordi.length; ordi.push(i); } ordre[m] = ordi; const idx = tout.map(i => vu[i]), pris = (A, k) => { const R = new A.constructor(ordi.length * k); ordi.forEach((i, j) => { for (let c = 0; c < k; c++) R[j * k + c] = A[i * k + c]; }); return R; };
+  out.mailles[m] = { n: ordi.length, nf: fins.length, i: tasser(ordi.length > 65535 ? idx : new Uint16Array(idx), 1), u: tasser(pris(U, 2), 2), o: tasser(pris(O, 4), 4), w: tasser(pris(W, 4), 4), fin: bornesF, leger: bornesL }; console.log(m, ordi.length, 'pts', fins.length / 3, 'faces', legers.length / 3, 'légères');
+}
+for (const [nom, p] of Object.entries(info.poses)) { const q = { os: p.os.map(v => v.map(x => +x.toFixed(4))), sol: +p.sol.toFixed(4) };
+  for (const m of ['corps', 'equip']) { const P = lire(`${nom}_${m}.p`, Float32Array), N = lire(`${nom}_${m}.n`, Float32Array), o = ordre[m], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of o) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], P[i * 3 + c]); hi[c] = Math.max(hi[c], P[i * 3 + c]); }
+    const e = hi.map((v, c) => v - lo[c]), Q = new Uint16Array(o.length * 3), R = new Uint8Array(o.length * 2); o.forEach((i, j) => { for (let c = 0; c < 3; c++) Q[j * 3 + c] = Math.round((P[i * 3 + c] - lo[c]) / e[c] * 16383); R.set(oct(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]), j * 2); }); q[m] = { m: lo.map(x => +x.toFixed(5)), e: e.map(x => +x.toFixed(5)), p: tasser(Q, 3), n: tasser(R, 2) }; }
+  out.poses[nom] = q; }
+const tex = {}; for (const [k, n] of [['corps', 't'], ['equip', 'u']]) tex[k] = Object.fromEntries(['alb', 'nrm', 'orm'].map(c => [c, 'data:image/webp;base64,' + r(`${D}${n}_${c}.webp`).toString('base64')]));
+const js = '/* Soldat : voir outils/soldat/ et CREDITS.md. Fichier fabriqué, ne pas modifier à la main. */\nconst MODELE_SOLDAT = ' + JSON.stringify({ ...out, textures: tex }) + ';\n'; w('src/modele-soldat.js', js); console.log('modele-soldat.js', js.length / 1024 | 0, 'Ko, dont mailles', JSON.stringify(out).length / 1024 | 0);
