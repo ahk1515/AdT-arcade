@@ -7,6 +7,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `appui-feu/index.html` : Appui Feu 0.2
 - `leclerc/index.html` : Leclerc Tout-terrain, version 2
 - `aerocombat/index.html` : Aérocombat, 7 missions en Caïman et en Tigre
+- `genie/index.html` : Ouvrir la voie, 8 missions du génie
 - `sources/` : code de chaque jeu, à modifier
 
 ## Publier une mise à jour
@@ -47,6 +48,13 @@ Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `le
 Dans `sources/aerocombat/src` : `missions.js` (les 7 missions, textes et étapes), `partie.js` (règles, armes, menaces), `vol.js` (pilotage), `relief.js` (carte), `monde.js` (décor, lumière), `caiman.js` et `habitacle.js` (appareil et cabines), `optique.js` (jumelles de nuit, thermique), `effets.js`, `son.js`, `jeu.js` (caméras, commandes, affichage), `page.html` (textes).
 Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` : lancer d'abord `npm install` dans `sources/griffon`. Ensuite, dans `sources/aerocombat` : `npm run construire`, puis copier `index.html` dans `aerocombat/`. Tests : `npm test` (Playwright requis). `npm run robot` fait jouer les 7 missions par un pilote automatique.
 
+## Modifier Ouvrir la voie
+
+Dans `sources/genie/src` : `missions.js` (lieux, textes, temps, métiers), `etapes.js` (règles de chaque mission), `terrain.js` (sol, terre que l'on creuse et pousse), `eaux.js` (crue), `engins.js` (matériels), `conduite.js` (pilotage, colonnes, objets poussés), `decor.js`, `effets.js`, `son.js`, `jeu.js` (déroulement, caméras, commandes), `page.html` (textes et commandes).
+Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu` et `sources/leclerc`. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
+
+Choix de conception : devant un objet suspect, le jeu s'arrête à la détection, à la prudence et au choix du bon moyen. Il ne montre ni fabrication ni neutralisation. Les engins sont des modèles simplifiés ; les chiffres viennent de sources publiques (ministère des Armées, constructeurs).
+
 ## Commandes de Griffon Arcade
 
 Sur téléphone, le jeu se joue en paysage. Si la rotation est verrouillée, l'image pivote seule. Pour le vrai plein écran sur iPhone, ajouter la page à l'écran d'accueil.
@@ -65,9 +73,9 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 
 ## Crédits
 
-- Griffon (Griffon Arcade, Appui Feu et Aérocombat) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
+- Griffon (Griffon Arcade, Appui Feu, Aérocombat et Ouvrir la voie) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
 - Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
-- Leclerc de Leclerc Tout-terrain : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
+- Leclerc de Leclerc Tout-terrain et d'Ouvrir la voie : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Tigre et Griffon d'Aérocombat : mêmes modèles, détails dans [`aerocombat/CREDITS.md`](aerocombat/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
 - Moteur 3D : [Three.js](https://threejs.org), licence MIT
 - Police : Saira Condensed, licence SIL Open Font 1.1
