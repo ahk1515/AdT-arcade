@@ -9,6 +9,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `aerocombat/index.html` : Aérocombat, une école de pilotage et 7 missions en Caïman et en Tigre, à la première personne
 - `genie/index.html` : Ouvrir la voie, 8 missions du génie
 - `duel/index.html` : Duel de chars, 4 chars et 3 terrains, contre l'ordinateur
+- `deux-minutes/index.html` : Deux minutes, 3 niveaux pour comprendre qu'il faut émettre peu et bouger vite (radio, poste de commandement, CAESAR)
 - `sources/` : code de chaque jeu, à modifier
 
 ## Publier une mise à jour
@@ -63,6 +64,13 @@ Le jeu réutilise des fichiers de `sources/leclerc`, dont le modèle du Leclerc.
 
 Les règles ne dépendent pas de l'affichage et chaque char obéit à une simple liste d'ordres : c'est la base prévue pour un futur duel en ligne. Les valeurs de jeu sont inventées pour l'équilibre, elles ne décrivent pas les vrais matériels.
 
+## Modifier Deux minutes
+
+Dans `sources/deux-minutes/src` : `regles.js` (repérage, compte à rebours, règles des trois niveaux), `lieux.js` (lieux et textes), `materiels.js` (CAESAR, antennes, moto, drone), `scenes.js` (ce que l'on voit, ondes, explosions), `son.js`, `jeu.js` (déroulement, caméra, commandes, ralenti), `page.html` (textes et commandes).
+Le jeu réutilise des fichiers de `sources/genie`, `sources/griffon` et `sources/appui-feu`. Ensuite, dans `sources/deux-minutes` : `npm install`, `npm run construire`, puis copier `index.html` dans `deux-minutes/`. Tests : `npm test` (Playwright requis) : un pilote automatique gagne les trois niveaux.
+
+Choix de conception : la première partie de chaque niveau se joue sans chronomètre, pour se faire surprendre ; un ralenti explique ensuite. « Nouveau joueur », dans les réglages, remet tout à zéro. Situations fictives : durées et distances sont inventées. Le jeu ne montre aucune méthode réelle de localisation, de brouillage ou de réglage de tir.
+
 ## Commandes de Griffon Arcade
 
 Sur téléphone, le jeu se joue en paysage. Si la rotation est verrouillée, l'image pivote seule. Pour le vrai plein écran sur iPhone, ajouter la page à l'écran d'accueil.
@@ -81,10 +89,11 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 
 ## Crédits
 
-- Griffon (Griffon Arcade, Appui Feu, Aérocombat et Ouvrir la voie) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
+- Griffon (Griffon Arcade, Appui Feu, Aérocombat, Ouvrir la voie et Deux minutes) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
 - Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
 - Leclerc de Leclerc Tout-terrain, d'Ouvrir la voie et de Duel de chars : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Tigre et Griffon d'Aérocombat : mêmes modèles, détails dans [`aerocombat/CREDITS.md`](aerocombat/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
+- CAESAR de Deux minutes : modèle simplifié créé pour ce jeu
 - Leopard 2, Challenger 2 et T-90 de Duel de chars : modèles simplifiés créés pour ce jeu
 - Moteur 3D : [Three.js](https://threejs.org), licence MIT
 - Police : Saira Condensed, licence SIL Open Font 1.1
