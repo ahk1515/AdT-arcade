@@ -37,7 +37,8 @@ const Relief = (() => {
     milan: { nom: 'Milan', x: 1880, z: -870, r: 34 },
     combe: { nom: 'La Combe', x: -330, z: 2620, r: 70 },
     /* naturel : on garde la pente, on enlève seulement les arbres */
-    barre: { nom: 'La Barre', x: 1230, z: -520, r: 20, naturel: 1 }
+    barre: { nom: 'La Barre', x: 1230, z: -520, r: 20, naturel: 1 },
+    crete1: { nom: 'Crête sud', x: 600, z: 1840, r: 26, naturel: 1 }, crete2: { nom: 'Crête nord', x: 880, z: 2240, r: 26, naturel: 1 }
   };
   const ROUTES = [
     courbe([[-60, -3400], [-20, -2700], [70, -2430], [60, -2050], [-110, -1500], [-90, -1050], [10, -800], [60, -480], [470, 60], [640, 640], [640, 1180], [480, 1700], [60, 2300], [-250, 2600], [-330, 3400]], 6),
@@ -90,8 +91,8 @@ const Relief = (() => {
   }
   function toit(x, z, r) { let m = -1; for (const b of batis) if (Math.hypot(b.x - x, b.z - z) < b.r + r) m = Math.max(m, b.y); return m; }
   const couvert = (x, z) => sol(x, z) + (foret(x, z) > .35 ? 9 : 0);
-  /* Ligne de vue entre deux points [x, y, z]. */
-  function voit(a, b, marge = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dz), n = Math.min(90, Math.max(6, d / 18 | 0)); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + dx * t, z = a[2] + dz * t, y = a[1] + dy * t; if (hauteur(x, z) + marge > y) return false; } return true; }
+  /* Ligne de vue entre deux points [x, y, z] : le relief et la forêt cachent. */
+  function voit(a, b, marge = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dz), n = Math.min(90, Math.max(6, d / 18 | 0)); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + dx * t, z = a[2] + dz * t, y = a[1] + dy * t; const h = hauteur(x, z) + marge; if (h > y || h + 9 > y && t * d > 70 && (1 - t) * d > 70 && foret(x, z) > .4) return false; } return true; }
   function creer() { if (H) return; H = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = relief(i * PAS - DEMI, j * PAS - DEMI); batir(); planter(); }
   return { DEMI, PAS, N, BORD, CASE, RIVIERE, LAC, LIEUX, ROUTES, arbres, batis, borne, lisse, mix, hash, bruit, fbm, courbe, ecart, ecartRoutes, relief, creer, hauteur, sol, pente, normale, foret, plaine, auLieu, cime, toit, couvert, voit, get H() { return H; } };
 })();

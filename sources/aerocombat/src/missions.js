@@ -15,7 +15,7 @@ const MISSIONS = (() => {
       const S = P.S, k = S.k, E = S.heli, ici = E.pose && d2(E, lieu.x, lieu.z) < Math.min(lieu.r, 30) + 4; if (!ici) { if (k.fini && !E.pose && P.vol() > 5) return true; if (E.pose && !k.loin) { k.loin = 1; P.avis('Trop loin du point de poser', 'mal'); } if (!E.pose) k.loin = 0; return false; }
       if (o.simple) return (k.t = (k.t || 0) + dt) > 1.2; if (!k.touche) { k.touche = 1; k.t = 0; P.dire('pose'); P.radio(MEC, o.n ? 'Posés ! Débarquez, débarquez !' : 'Posés ! On embarque !'); o.auSol?.(P); }
       k.t += dt; k.sol = (k.sol || 0) + dt; S.stats.solMax = Math.max(S.stats.solMax, k.sol); if (k.fini) return false; o.pendant?.(P, dt);
-      if (o.n) { if (k.t > .55 && (k.sortis || 0) < o.n) { k.t = 0; P.debarquer(o.n, o.g || 'poses'); } k.part = (k.sortis || 0) / o.n; if (k.sortis >= o.n) { k.fini = 1; P.radio(MEC, 'Tout le monde est sorti. On décolle !', 1); P.dire('bien'); } }
+      if (o.n) { if (k.t > .95 && (k.sortis || 0) < o.n) { k.t = 0; P.debarquer(o.n, o.g || 'poses'); } k.part = (k.sortis || 0) / o.n; if (k.sortis >= o.n) { k.fini = 1; P.radio(MEC, 'Tout le monde est sorti. On décolle !', 1); P.dire('bien'); } }
       else { const n = P.vifs(o.g).length, r = P.appeler(o.g); k.part = 1 - r / Math.max(1, n); if (!r) { k.fini = 1; P.radio(MEC, o.pret || 'Tout le monde est à bord. On décolle !', 1); P.dire('bien'); } } return false;
     }
   });
@@ -26,6 +26,10 @@ const MISSIONS = (() => {
   /* Demande d'appui : le choix de l'arme est noté à la première cible détruite. */
   const demande = (titre, g, radio, places) => nettoyer(titre, g, 0, 0, { radio, demande: 1, debut: P => { places(P); P.S.stats.choix++; P.S.k.conseil = P.conseil(P.vifs(g)[0]); P.vifs(g).forEach(e => { e.vu = 1; }); }, detruit: (P, e, arme) => { if (e.g !== g || P.S.k.note) return; P.S.k.note = 1; const ok = arme === P.S.k.conseil; if (ok) { P.S.stats.bonChoix++; P.avis('Arme bien choisie', 'bien'); } else P.avis(`Ici, l’arme adaptée était : ${ARMES[P.S.k.conseil].nom.toLowerCase()}`, 'mal'); } });
 
+  /* Mission 4 : points d'où l'on voit tout en montant de 25 à 40 m, et rien en restant plus bas. Trouvés par calcul. */
+  const POINTS = [{ x: 600, z: 1840 }, { x: 880, z: 2240 }];
+  const OBS1 = [['solair', 1560, 1700, -2], ['char', 1700, 1880, 2], ['pickup', 1480, 1790, 1.2], ['tracteur', 1760, 1720, .4]], OBS2 = [['solair', -200, 2520, 2], ['char', -250, 2700, 2.4], ['pickup', -420, 2560, 1.5], ['minibus', -60, 2350, 3]];
+
   return [
     /* ---------- 1 ---------- */
     { nom: 'Poser d’assaut', appareil: 'caiman', lumiere: 'dore', duree: '5 min', role: 'Déploiement',
@@ -35,14 +39,14 @@ const MISSIONS = (() => {
         decoller('Décollez', [CHEF, 'Rotor lancé, soute fermée. À toi, on décolle.']),
         aller('Remontez la vallée', -330, -640, 190, { radio: [PC, 'Douze hommes à déposer au nord. Suivez la rivière.'] }),
         aller('Restez sous 45 m : radar', 480, 900, 190, { radio: [CHEF, 'Radar au nord. Reste sous quarante-cinq mètres, le relief nous cache.'], debut: P => { P.S.radar = { h: 45 }; } }),
-        poser('Posez-vous à Épervier', L.epervier, { n: 6, g: 'un', radio: [SOL, 'Zone Épervier libre. Fumigène vert.'], pendant: P => { if (P.S.k.sol > 13 && !P.S.k.vus) { P.S.k.vus = 1; P.radio(CHEF, 'Ça tire depuis la lisière, dépêche !', 1); autour(P, 'robot', 'lisiere', 930, 1330, 4, 22); } } }),
+        poser('Posez-vous à Épervier', L.epervier, { n: 6, g: 'un', radio: [SOL, 'Zone Épervier libre. Fumigène vert.'], pendant: P => { if (P.S.k.sol > 9 && !P.S.k.vus) { P.S.k.vus = 1; P.radio(CHEF, 'Ça tire depuis la lisière, dépêche !', 1); autour(P, 'robot', 'lisiere', 930, 1330, 4, 22); } } }),
         aller('Filez vers La Combe', -120, 2280, 170, { radio: [CHEF, 'Bien joué. Deuxième groupe à La Combe, toujours bas.'] }),
-        poser('Posez-vous à La Combe', L.combe, { n: 6, g: 'deux', radio: [SOL, 'La Combe, zone libre. On vous attend.'], pendant: P => { if (P.S.k.sol > 13 && !P.S.k.vus) { P.S.k.vus = 1; P.radio(CHEF, 'On est repérés, on dégage !', 1); autour(P, 'robot', 'lisiere2', -90, 2790, 4, 22); } } }),
+        poser('Posez-vous à La Combe', L.combe, { n: 6, g: 'deux', radio: [SOL, 'La Combe, zone libre. On vous attend.'], pendant: P => { if (P.S.k.sol > 9 && !P.S.k.vus) { P.S.k.vus = 1; P.radio(CHEF, 'On est repérés, on dégage !', 1); autour(P, 'robot', 'lisiere2', -90, 2790, 4, 22); } } }),
         aller('Rentrez vers le lac', 130, 560, 260, { radio: [PC, 'Deux groupes au sol, parfait. Rentrez.'] })
       ],
-      chevrons: [['Les deux groupes sont déposés', () => true], ['Jamais repéré par le radar', S => !S.stats.reperages], ['Moins de 14 s au sol à chaque poser', S => S.stats.solMax < 14]] },
+      chevrons: [['Les deux groupes sont déposés', () => true], ['Jamais repéré par le radar', S => !S.stats.reperages], ['Moins de 12 s au sol à chaque poser', S => S.stats.solMax < 12]] },
     /* ---------- 2 ---------- */
-    { nom: 'L’heure qui compte', appareil: 'caiman', lumiere: 'jour', duree: '6 min', role: 'Évacuation', vent: [3.5, -2], turb: .5, perte: .27,
+    { nom: 'L’heure qui compte', appareil: 'caiman', lumiere: 'jour', duree: '6 min', role: 'Évacuation', vent: [3.5, -2], turb: .5, perte: .2,
       texte: 'Deux blessés en montagne. L’un est sur une pente trop raide : il faut le treuiller. Volez vite, mais en douceur.',
       debut: P => { P.monter('caiman', L.base.x + 150, L.base.z + 420, 0, 30, 30); P.S.vie = 100; P.ajouter('blesse', 'ami', L.barre.x, L.barre.z, { g: 'pente' }); amis(P, 'garde', L.barre.x, L.barre.z, 2, 4); P.ajouter('blesse', 'ami', L.clairiere.x + 15, L.clairiere.z + 9, { g: 'blesse2', vit: 2.6 }); for (const [a, b] of [[14, 11], [17, 8]]) P.ajouter('soldat', 'ami', L.clairiere.x + a, L.clairiere.z + b, { g: 'blesse2', vit: 2.6 }); },
       etapes: [
@@ -75,10 +79,10 @@ const MISSIONS = (() => {
     { nom: 'Voir sans être vu', appareil: 'tigre', lumiere: 'nuit', duree: '5 min', role: 'Reconnaissance',
       texte: 'De nuit, approchez caché derrière une crête. Montez juste assez pour que le viseur de toit dépasse, identifiez, redescendez.',
       debut: P => { P.monter('tigre', 560, 260, 0, 28, 25);
-        for (const [t, x, z, c] of OBS1) P.ajouter(t, t === 'tracteur' || t === 'minibus' ? 'civil' : 'ennemi', x, z, { g: 'un', cap: c, muet: t !== 'solair', aIdentifier: 1 }); for (const [t, x, z, c] of OBS2) P.ajouter(t, t === 'tracteur' || t === 'minibus' ? 'civil' : 'ennemi', x, z, { g: 'deux', cap: c, muet: t !== 'solair', aIdentifier: 1 }); },
+        for (const [t, x, z, c] of OBS1) P.ajouter(t, t === 'tracteur' || t === 'minibus' ? 'civil' : 'ennemi', x, z, { g: 'un', cap: c, muet: 1, aIdentifier: 1 }); for (const [t, x, z, c] of OBS2) P.ajouter(t, t === 'tracteur' || t === 'minibus' ? 'civil' : 'ennemi', x, z, { g: 'deux', cap: c, muet: 1, aIdentifier: 1 }); },
       etapes: [
         aller('Rejoignez la première crête', POINTS[0].x, POINTS[0].z, 45, { radio: [PC, 'Un convoi est signalé au Verney. Il nous faut savoir ce que c’est. Ne vous faites pas voir.'] }), observer(0, 'un'),
-        aller('Changez de crête, en restant bas', POINTS[1].x, POINTS[1].z, 45, { radio: [CHEF, 'Bien reçu. On redescend et on change de place : jamais deux fois au même endroit.'] }), observer(1, 'deux'),
+        aller('Changez de crête, en restant bas', POINTS[1].x, POINTS[1].z, 45, { debut: P => P.S.ents.forEach(e => { e.muet = 1; }), radio: [CHEF, 'Bien reçu. On redescend et on change de place : jamais deux fois au même endroit.'] }), observer(1, 'deux'),
         aller('Repartez vers le lac', 420, 300, 260, { radio: [PC, 'Renseignement reçu, excellent travail. Rentrez discrètement.'] })
       ],
       chevrons: [['Tous les véhicules sont identifiés', () => true], ['Jamais repéré', S => !S.stats.reperages], ['En moins de 4 min 30', S => S.t < 270]] },
@@ -103,9 +107,10 @@ const MISSIONS = (() => {
         demande('Camions sur la route', 'q2', [SOL, 'Trois camions armés arrivent sur la route, à l’est !'], P => { const r = Relief.ROUTES[2].filter(([x]) => x > 760 && x < 1560).reverse(); [0, 1, 2].forEach(i => P.ajouter('pickup', 'ennemi', r[0][0] + i * 16, r[0][1] + i * 6, { g: 'q2', chemin: r, vit: 7.5, cap: 1.5 })); }),
         demande('Deux blindés derrière la haie', 'q3', [SOL, 'Du lourd ! Deux blindés prennent position, nos armes ne leur font rien.'], P => ennemis(P, 'char', 'q3', [[1190, 1660, -2.2], [1240, 1620, -2.2]])),
         demande('Robots tout près des nôtres', 'q4', [SOL, 'Ils sont à cinquante mètres de nous ! Attention, pas d’explosion ici !'], P => autour(P, 'robot', 'q4', 746, 1262, 5, 9, { muet: 0 })),
+        demande('Casemate sur la hauteur', 'q5', [SOL, 'Dernière chose : une casemate en béton nous barre la route du nord.'], P => { ennemis(P, 'bunker', 'q5', [[430, 1960, 2.6]]); }),
         aller('Dégagez vers le lac', 330, 560, 260, { radio: [SOL, 'Zone calme. Merci le Tigre, on vous doit une fière chandelle !'] })
       ],
-      chevrons: [['Les quatre demandes sont traitées', () => true], ['La bonne arme à chaque fois', S => S.stats.bonChoix >= S.stats.choix], ['Aucun tir vers les nôtres', S => !S.stats.amis]] },
+      chevrons: [['Les cinq demandes sont traitées', () => true], ['La bonne arme à chaque fois', S => S.stats.bonChoix >= S.stats.choix], ['Aucun tir vers les nôtres', S => !S.stats.amis]] },
     /* ---------- 7 ---------- */
     { nom: 'Opération Aurore', appareil: 'tigre', lumiere: 'nuit', duree: '9 min', role: 'Opération complète',
       texte: 'Huit habitants sont retenus à La Combe. De nuit, le Tigre ouvre la voie. Puis, au lever du jour, le Caïman va les chercher.',
@@ -127,7 +132,7 @@ const MISSIONS = (() => {
 
   /* ---------- Observation derrière une crête ---------- */
   function observer(n, g) {
-    const p = POINTS[n]; return { titre: 'Montez doucement et identifiez', observer: 1, alerte: 1, g, but: () => ({ x: p.x, z: p.z, r: 60, fixe: 1 }), debut: P => { P.S.k.viseur = 1; P.radio(CHEF, 'Reste derrière la crête et monte doucement. Dès que le viseur dépasse, on observe.'); },
+    const p = POINTS[n]; return { titre: 'Montez doucement et identifiez', observer: 1, alerte: 1, g, but: () => ({ x: p.x, z: p.z, r: 60, fixe: 1 }), debut: P => { P.S.ents.forEach(e => { if (e.type === 'solair') { e.muet = e.g !== g; e.acq = 0; } }); P.radio(CHEF, 'Reste derrière la crête et monte doucement. Dès que le viseur dépasse, on observe.'); },
       maj: (P, dt) => { const S = P.S, k = S.k, liste = P.groupe(g).filter(e => e.aIdentifier && !e.identifie); const danger = S.guet; S.alerte = Math.max(0, Math.min(1, danger ? danger : S.alerte - dt * .35)); if (danger > .55 && !k.dit) { k.dit = 1; P.radio(CHEF, 'Ils nous cherchent. Redescends !', 1); } if (danger < .1) k.dit = 0; const m = S.proj.some(p => p.g === 'solair'); if (m && !k.tire) { S.stats.reperages++; P.avis('Repéré', 'mal'); } k.tire = m;
         const e = liste.find(e => e.id === S.cible); if (e && e.visible && S.regard > .985) { e.suivi = (e.suivi || 0) + dt / 1.7; if (e.suivi >= 1) { e.identifie = 1; e.vu = 1; S.stats.identifies++; P.dire('identifie', { id: e.id, nom: TYPES[e.type].nom }); P.avis(`Identifié : ${TYPES[e.type].nom.toLowerCase()}`, 'bien'); S.cible = 0; } } const T = P.groupe(g).filter(e => e.aIdentifier).length; k.part = 1 - liste.length / T; return !liste.length; } };
   }

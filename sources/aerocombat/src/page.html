@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aérocombat</title>
+<meta name="description" content="Pilotez le Caïman et le Tigre : assaut, évacuation, tir en sabord, reconnaissance, escorte et appui-feu, dans une grande vallée de montagne.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aérocombat">
+<style>
+/*POLICES*/
+:root{color-scheme:dark;--encre:#1d1f18;--sable:#f6ead0;--orange:#ff7a1f;--fond:rgba(20,22,17,.66);--hg:env(safe-area-inset-left,0px);--hd:env(safe-area-inset-right,0px);--hh:env(safe-area-inset-top,0px);--hb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#141510}
+body{position:fixed;inset:0;font:600 18px/1.35 "Saira Condensed","Arial Narrow",sans-serif;color:var(--sable);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+/* La scène pivote d'un quart de tour quand le téléphone est tenu droit */
+#scene{position:absolute;inset:0;container-type:size;overflow:hidden}.tourne #scene{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+.tourne{--hg:env(safe-area-inset-top,0px)!important;--hd:env(safe-area-inset-bottom,0px)!important;--hh:0px!important;--hb:0px!important}
+#vue,#trace{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#trace{pointer-events:none}
+#noir{position:absolute;inset:0;background:#0b0c09;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3}#noir.on{opacity:1}
+.ecran,.plein{display:none}
+[data-etat=accueil] #accueil,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]),#aide:not([hidden]){display:flex}
+.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:19px 34px 20px;border-radius:3px}.cta:active{background:#fff}
+.lien{min-height:44px;padding:8px 14px;font-size:18px;line-height:28px;border-radius:6px;background:rgba(28,30,23,.74);color:inherit;text-decoration:none}
+/* Accueil */
+#accueil{position:absolute;top:0;bottom:0;left:0;width:min(50cqw,640px);padding:calc(20px + var(--hh)) 28px calc(34px + var(--hb)) calc(clamp(20px,5cqw,72px) + var(--hg));flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:13px;background:linear-gradient(to right,rgba(17,20,18,.84),rgba(17,20,18,.52) 62%,transparent)}
+h1{font-weight:800;font-size:clamp(54px,8.6cqw,112px);line-height:.84;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(10,12,10,.5)}
+#missions{display:flex;gap:7px;width:100%;align-items:flex-end}#missions button{flex:0 1 62px;min-width:0;padding:0;height:62px;border-radius:6px;background:rgba(28,30,23,.8);display:grid;place-content:center;justify-items:center;gap:3px}#missions b{font-size:24px;line-height:1;font-weight:800}#missions span{display:flex}#missions svg{width:12px;height:12px}#missions [aria-pressed=true]{background:var(--sable);color:var(--encre)}
+.groupe{display:flex;flex-direction:column;gap:4px;min-width:0;flex:3 1 0}.groupe>i{font-style:normal;font-size:15px;line-height:1.1;opacity:.85}.groupe>div{display:flex;gap:6px}.groupe.un{flex:1 1 0}
+#missions svg path,.chev svg path{fill:currentColor;opacity:.28}.pleine path{fill:#e2a72c!important;opacity:1!important}
+#nomMission{font-weight:800;font-size:30px;line-height:1}#infoMission{font-size:17px;color:#d5d8c6;margin-top:-8px}#texteMission{max-width:27em;font-size:20px;line-height:1.3;min-height:2.6em}
+#buts{display:grid;gap:2px;font-size:16px;line-height:1.25;list-style:none;padding:0}#buts li{display:flex;gap:8px;align-items:center}#buts svg{width:14px;height:14px;flex:0 0 auto}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.credit{font-size:13.5px;line-height:1.3;opacity:.82;max-width:46em}.credit a{color:inherit}
+.tact .souris,.doigt{display:none}.tact .doigt{display:inline}
+@container (max-height:480px){#accueil{gap:7px;padding-bottom:calc(12px + var(--hb));width:58cqw}h1{font-size:40px}#missions button{height:42px;gap:1px}#missions b{font-size:19px}#missions svg{width:9px;height:9px}.groupe>i{font-size:13px}#nomMission{font-size:22px}#texteMission{font-size:16px;line-height:1.2;min-height:0}#infoMission{font-size:14px;margin-top:-5px}#buts{font-size:14px;line-height:1.15;gap:0}.credit{font-size:11.5px;line-height:1.2}#accueil .cta{font-size:23px;padding:12px 26px}#accueil .lien{font-size:16px}}
+@container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;padding-top:110px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(17,20,18,.93),rgba(17,20,18,.7) 66%,transparent)}#accueil h1{position:fixed;left:calc(20px + var(--hg));top:calc(22px + var(--hh));font-size:clamp(50px,17cqw,90px)}}
+/* Tête haute */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s;--m:clamp(10px,2.4cqh,22px);--h:calc(var(--m) + var(--hh));--g:calc(var(--m) + var(--hg)*.75);--d:calc(var(--m) + var(--hd)*.75);--b:calc(var(--m) + var(--hb))}
+[data-etat=jeu] #hud,[data-etat=pause] #hud{opacity:1;visibility:visible}
+#objectif{position:absolute;top:var(--h);left:var(--g);max-width:min(34cqw,400px);padding:8px 14px 10px;background:var(--fond);border-radius:6px}#objectif strong{display:block;font-weight:800;font-size:clamp(18px,4.6cqh,26px);line-height:1.05}#objectif small{display:block;font-size:clamp(14px,3.3cqh,17px);line-height:1.2;margin-top:3px;color:#e4dfc9}#objectif i{display:block;height:5px;margin-top:7px;border-radius:3px;background:rgba(246,234,208,.24);overflow:hidden}#objectif u{display:block;height:100%;width:0;background:var(--orange)}#objectif.neuf{animation:neuf .8s}@keyframes neuf{0%{background:var(--orange);color:#1a1208}100%{background:var(--fond)}}
+#jauges{position:absolute;left:var(--g);top:calc(var(--h) + clamp(84px,25cqh,132px));display:grid;gap:7px;width:clamp(120px,19cqw,190px)}.jauge{font-size:clamp(13px,3.1cqh,16px);line-height:1.1;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}.jauge div{display:flex;justify-content:space-between;gap:8px}.jauge i{display:block;height:6px;margin-top:3px;border-radius:3px;background:rgba(20,22,17,.62);overflow:hidden}.jauge u{display:block;height:100%;background:#b9d59a}.jauge.bas u{background:#ff5a2b}.jauge.guet u{background:#ffc04d}.jauge.guet.bas u{background:#ff4b2b}
+#avis{position:absolute;left:0;right:0;top:calc(var(--h) + clamp(58px,15cqh,86px));display:grid;justify-items:center;gap:5px}#avis p{padding:3px 14px 4px;border-radius:4px;background:var(--fond);font-size:clamp(17px,4.4cqh,24px);line-height:1.2;animation:avis 2.3s forwards}#avis p.mal{background:#b23a14;color:#fff}#avis p.bien{background:#e9e4d2;color:#1a1c16}@keyframes avis{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+#radio{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + clamp(64px,17cqh,104px));max-width:min(50cqw,640px);padding:5px 16px 7px;border-radius:5px;background:rgba(17,19,15,.76);font-size:clamp(16px,4.2cqh,23px);line-height:1.18;text-align:center;opacity:0;transition:opacity .15s}#radio.on{opacity:1}#radio.fort{background:var(--orange);color:#1a1208}#radio b{display:block;font-weight:600;font-size:.72em;opacity:.8}
+#secousse{position:absolute;inset:0;box-shadow:inset 0 0 120px 24px rgba(190,50,20,.8);opacity:0}#secousse.go{animation:sec .7s}@keyframes sec{0%{opacity:1}}
+#alarme{position:absolute;left:50%;transform:translateX(-50%);top:30%;padding:6px 20px 8px;border-radius:5px;background:#c7340f;color:#fff;font-weight:800;font-size:clamp(24px,7cqh,42px);line-height:1;display:none;animation:cli .36s infinite alternate}#alarme.on{display:block}@keyframes cli{to{opacity:.45}}
+.outil{position:absolute;pointer-events:auto;width:48px;height:48px;border-radius:7px;background:var(--fond);display:grid;place-items:center;touch-action:none;top:var(--h)}.outil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.outil:active,.outil[aria-pressed=true]{background:rgba(246,234,208,.86);color:var(--encre)}#pause{right:var(--d)}#bVue{right:calc(var(--d) + 55px)}#bNuit{right:calc(var(--d) + 110px)}
+/* Armes */
+#armes{position:absolute;pointer-events:auto;right:var(--d);top:calc(var(--h) + 58px);display:grid;gap:5px}#armes button{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;min-width:clamp(118px,15cqw,168px);padding:5px 11px 6px;border-radius:5px;background:var(--fond);text-align:left;font-size:clamp(15px,3.8cqh,20px);line-height:1.1}#armes b{font-weight:800;font-variant-numeric:tabular-nums}#armes small{font-size:.72em;opacity:.8}#armes [aria-pressed=true]{background:#e9e4d2;color:var(--encre)}#armes .vide{opacity:.5}
+/* Tactile */
+#tactile{display:none}.tact #tactile{display:block}.zone{position:absolute;bottom:0;width:38cqw;height:66cqh;pointer-events:auto;touch-action:none}#zoneG{left:0}#zoneD{right:0;width:32cqw}
+.manche{position:absolute;bottom:calc(var(--b) + 6px);width:clamp(112px,38cqh,180px);height:clamp(112px,38cqh,180px);border-radius:50%;background:radial-gradient(circle,rgba(20,22,17,.46) 60%,rgba(20,22,17,.24));box-shadow:0 0 0 1.5px rgba(246,234,208,.45);opacity:.82}.manche.tenu{opacity:1}#mancheG{left:calc(var(--g) + 8px)}#mancheD{right:calc(var(--d) + 8px)}.manche b{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:13px;line-height:1;opacity:.85}.manche b:nth-child(1){top:7px}.manche b:nth-child(2){bottom:7px}
+.tige{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#8b8b78,#45463a 48%,#1c1d16);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 3px #5d5f50;will-change:transform}
+.rond{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;width:clamp(68px,20cqh,100px);height:clamp(68px,20cqh,100px);font-weight:800;font-size:clamp(18px,5cqh,26px);line-height:1;color:#fff;box-shadow:0 0 0 4px rgba(20,18,12,.7),0 5px 14px rgba(0,0,0,.55)}.rond:active{transform:scale(.95)}#feu{background:radial-gradient(circle at 40% 30%,#e4684c,#b02a14 50%,#6e1408);right:calc(var(--d) + clamp(112px,38cqh,180px) + 24px);bottom:calc(var(--b) + 10px)}#feu.vide{filter:grayscale(.8) brightness(.8)}#leurre{background:radial-gradient(circle at 40% 30%,#8d957b,#525a42 50%,#2b3022);width:clamp(58px,16cqh,80px);height:clamp(58px,16cqh,80px);font-size:clamp(14px,3.6cqh,18px);right:calc(var(--d) + clamp(112px,38cqh,180px) + 30px);bottom:calc(var(--b) + clamp(94px,27cqh,130px))}#leurre.appel{background:#ff7a1f;color:#1a1208;animation:cli .3s infinite alternate}#leurre small{display:block;font-weight:600;font-size:.85em}
+html:not(.tact) :is(#feu,#leurre){display:none}.tact #radio{max-width:42cqw;bottom:calc(var(--b) + clamp(54px,15cqh,90px))}
+[data-mode=tireur] :is(#zoneG,#zoneD,#leurre){display:none}[data-mode=tireur] #feu{right:calc(var(--d) + 20px);bottom:calc(var(--b) + 20px);width:clamp(90px,28cqh,140px);height:clamp(90px,28cqh,140px)}[data-mode=viseur] #armes{display:none}
+/* Pause, fin, réglages */
+.plein{position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:calc(16px + var(--hh)) 22px calc(16px + var(--hb));background:rgba(18,20,16,.82)}.plein h2{font-weight:800;font-size:44px;line-height:1}.plein .rang{justify-content:center;margin-top:6px}#cause{font-size:21px;max-width:28em}
+.chev{display:flex;gap:8px}.chev svg{width:44px;height:44px}#resultats{list-style:none;padding:0;display:grid;gap:6px;text-align:left;font-size:20px;line-height:1.2}#resultats li{display:flex;gap:11px;align-items:center;opacity:.72}#resultats .ok{opacity:1}#resultats svg{width:22px;height:22px;flex:0 0 auto}
+#bilan{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px}#bilan div{display:flex;flex-direction:column-reverse}#bilan dt{font-size:15px;opacity:.85;line-height:1.15}#bilan dd{margin:0;font-weight:800;font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums}
+#aide table{border-collapse:collapse;text-align:left;font-size:18px;line-height:1.25}#aide td,#aide th{padding:4px 14px 4px 0;vertical-align:top;font-weight:600}#aide td:first-child{opacity:.85}
+@container (max-height:480px){.plein{gap:7px}.plein h2{font-size:28px}.chev svg{width:28px;height:28px}.plein .cta{font-size:21px;padding:11px 22px 12px}#resultats{font-size:16px;gap:2px}#resultats svg{width:17px;height:17px}#bilan dd{font-size:21px}#bilan dt{font-size:13px}#cause{font-size:17px}#aide table{font-size:14.5px;line-height:1.15}#aide td,#aide th{padding:2px 12px 2px 0}}
+#charge{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;background:#141510;z-index:6}[data-etat=charge] #charge{display:grid}#charge b{font-weight:800;font-size:44px;line-height:1}#charge i{display:block;width:220px;height:4px;margin-top:10px;background:#34362e;border-radius:2px;overflow:hidden}#charge u{display:block;height:100%;width:0;background:var(--orange)}
+@media(prefers-reduced-motion:reduce){#avis p{animation-timing-function:step-end}#secousse.go,#alarme,#leurre.appel,#objectif.neuf{animation:none}}
+</style>
+</head>
+<body data-etat="charge">
+<div id="scene">
+<canvas id="vue" aria-label="Vue 3D du jeu"></canvas><canvas id="trace" aria-hidden="true"></canvas>
+<div id="hud">
+  <div id="secousse"></div>
+  <div id="objectif" role="status"><strong id="oTitre"></strong><small id="oAide"></small><i id="oBarre"><u></u></i></div>
+  <div id="jauges"></div>
+  <div id="avis" role="status"></div><div id="alarme">Missile : leurres !</div>
+  <div id="radio" role="status"></div>
+  <div id="armes"></div>
+  <div id="tactile">
+    <div class="zone" id="zoneG" aria-label="Avancer et tourner"><div class="manche" id="mancheG"><b>avancer</b><b>reculer</b><div class="tige"></div></div></div>
+    <div class="zone" id="zoneD" aria-label="Monter, descendre, glisser"><div class="manche" id="mancheD"><b>monter</b><b>descendre</b><div class="tige"></div></div></div>
+  </div>
+  <button class="rond" id="leurre" aria-label="Lancer des leurres"></button><button class="rond" id="feu" aria-label="Tirer">Feu</button>
+  <button class="outil" id="bNuit" aria-label="Jumelles de nuit" hidden><svg viewBox="0 0 24 24"><circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 13h2M5 10l2-5M19 10l-2-5"/></svg></button>
+  <button class="outil" id="bVue" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M3 7.500h11v9H3zM14 11l6-3.500v9L14 13"/></svg></button>
+  <button class="outil" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</div>
+<main id="accueil" class="ecran">
+  <h1>Aérocombat</h1>
+  <div id="missions" role="group" aria-label="Choix de la mission"></div>
+  <p id="nomMission"></p><p id="infoMission"></p><p id="texteMission"></p><ul id="buts"></ul>
+  <div class="rang"><button class="cta" id="jouer">Décoller</button><button class="lien" id="commandes">Commandes</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a></div>
+  <p class="credit">Projet indépendant et non officiel. Modèle du Tigre : <a href="https://sketchfab.com/3d-models/eurocopter-ec665-tigre-81ab6a12ef9d4e1ba070f51c57a3fb6e" target="_blank" rel="noopener">« Eurocopter EC665 Tigre » par perceval-66</a> ; du Griffon : <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adaptés. Caïman, vallée et sons créés pour ce jeu.</p>
+</main>
+<div id="noir"></div>
+<section id="aide" class="plein" hidden><h2>Commandes</h2><table id="touches"></table><button class="cta" id="fermerAide">Fermer</button></section>
+<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien pil"></button><button class="lien son"></button><button class="lien voix"></button><button class="lien qual"></button></div><p id="texteAide"></p><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien" id="commandes2">Commandes</button><button class="lien pil"></button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><p id="cause"></p><div class="chev" id="chevrons"></div><ul id="resultats"></ul><dl id="bilan"></dl><div class="rang"><button class="cta" id="suite"></button><button class="lien" id="rejouer">Rejouer la mission</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
+<div id="charge" role="status"><b>Aérocombat</b><span>Préparation de la vallée</span><i><u id="barre"></u></i></div>
+</div>
+<script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('tact')</script>
+<!--SCRIPTS-->
+</body>
+</html>
