@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ouvrir la voie</title>
+<meta name="description" content="Prenez la place des sapeurs du génie : ouvrir une route, jeter un pont, dompter un fleuve, sauver un village de la crue.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Génie">
+<style>
+/*POLICES*/
+:root{color-scheme:dark;--encre:#231e15;--sable:#f6ead0;--orange:#ff6a13;--fond:rgba(27,24,17,.68);--hg:env(safe-area-inset-left,0px);--hd:env(safe-area-inset-right,0px);--hh:env(safe-area-inset-top,0px);--hb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#141510}
+body{position:fixed;inset:0;font:600 18px/1.35 "Saira Condensed","Arial Narrow",sans-serif;color:var(--sable);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+/* La scène pivote d'un quart de tour quand le téléphone est tenu droit */
+#scene{position:absolute;inset:0;container-type:size;overflow:hidden}.tourne #scene{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+.tourne{--hg:env(safe-area-inset-top,0px)!important;--hd:env(safe-area-inset-bottom,0px)!important;--hh:0px!important;--hb:0px!important}
+#vue{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#noir{position:absolute;inset:0;background:#0b0c09;opacity:0;pointer-events:none;transition:opacity .28s}#noir.on{opacity:1}
+.ecran,.plein{display:none}
+[data-etat=accueil] #accueil,[data-etat=pause] #menuPause,[data-etat=fin] #fin,[data-etat=panne] #panne,#panneau:not([hidden]),#album:not([hidden]){display:flex}
+.cta{background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:28px;line-height:1;padding:19px 34px 20px;border-radius:3px}.cta:active{background:#fff}.cta:disabled{opacity:.6}
+.lien{min-height:44px;padding:8px 14px;font-size:18px;line-height:28px;border-radius:6px;background:rgba(35,30,21,.72);color:inherit;text-decoration:none}
+/* Accueil */
+#accueil{position:absolute;top:0;bottom:0;left:0;width:min(50cqw,640px);padding:calc(20px + var(--hh)) 28px calc(34px + var(--hb)) calc(clamp(20px,5cqw,72px) + var(--hg));flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:13px;background:linear-gradient(to right,rgba(27,24,17,.88),rgba(27,24,17,.6) 62%,transparent)}
+h1{font-weight:800;font-size:clamp(54px,8.6cqw,108px);line-height:.84;letter-spacing:-.01em}
+#missions{display:flex;gap:7px;width:100%}#missions button{flex:0 1 58px;min-width:0;padding:0;width:58px;height:58px;border-radius:6px;background:rgba(35,30,21,.78);display:grid;place-content:center;justify-items:center;gap:3px}#missions b{font-size:24px;line-height:1;font-weight:800}#missions span{display:flex}#missions svg{width:12px;height:12px}#missions [aria-pressed=true]{background:var(--sable);color:var(--encre)}
+#missions svg path,#etoiles svg path{fill:currentColor;opacity:.28}#missions .pleine path,#etoiles .pleine path{fill:#e2a72c;opacity:1}
+#nomMission{font-weight:800;font-size:30px;line-height:1}#metier{font-size:18px;color:#ffc48f;margin-top:-7px}#texteMission{max-width:27em;font-size:20px;min-height:4em}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}#record{font-size:19px;font-variant-numeric:tabular-nums}
+.modes{font-size:16px;opacity:.92;max-width:38em}.credit{font-size:14px;opacity:.8;max-width:44em}.credit a{color:inherit}
+.tact .souris,.modes .doigt{display:none}.tact .modes .doigt{display:inline}
+@container (max-height:480px){#accueil{gap:7px;padding-bottom:calc(12px + var(--hb));width:58cqw}h1{font-size:38px}h1 br{display:none}#missions button{width:50px;height:44px}#nomMission{font-size:23px}#metier{font-size:15px;margin-top:-5px}#texteMission{font-size:16px;line-height:1.2;min-height:3.6em}.modes{font-size:14px;line-height:1.2}.credit{font-size:12px;line-height:1.15}#accueil .cta{font-size:23px;padding:12px 26px}#accueil .lien{font-size:16px;padding:7px 11px}}
+@container (max-aspect-ratio:1/1){#accueil{width:auto;right:0;top:auto;padding-top:120px;padding-right:calc(20px + var(--hd));background:linear-gradient(to top,rgba(27,24,17,.94),rgba(27,24,17,.7) 66%,transparent)}#accueil h1{position:fixed;left:calc(20px + var(--hg));top:calc(22px + var(--hh));font-size:clamp(50px,16cqw,84px);text-shadow:0 2px 18px rgba(20,18,12,.8)}}
+/* Tête haute */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s;--m:clamp(10px,2.4cqh,22px);--h:calc(var(--m) + var(--hh));--g:calc(var(--m) + var(--hg)*.75);--d:calc(var(--m) + var(--hd)*.75);--b:calc(var(--m) + var(--hb))}
+[data-etat=jeu] #hud,[data-etat=pause] #hud,[data-etat=finale] #hud{opacity:1;visibility:visible}
+[data-etat=finale] :is(#but,#chrono,#compteur,#tactile,#outils,#bVue,#pause){display:none!important}
+#but{position:absolute;top:var(--h);left:var(--g);max-width:min(31cqw,350px);padding:9px 15px 11px;background:var(--fond);border-radius:6px}#but strong{display:block;font-weight:800;font-size:clamp(19px,4.6cqh,27px);line-height:1.02}#but span{display:block;margin-top:3px;font-size:clamp(14px,3.3cqh,18px);line-height:1.18}#but.on{animation:but .5s}@keyframes but{0%{background:var(--orange)}}
+#chrono{position:absolute;top:var(--h);left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.7)}#temps{display:block;font-weight:800;font-size:clamp(32px,8cqh,54px);line-height:.95;font-variant-numeric:tabular-nums}#objectif{font-size:15px;line-height:1.2}
+#jauge{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--h) + clamp(58px,14.5cqh,92px));width:min(38cqw,460px);text-align:center;padding:4px 12px 9px;border-radius:5px;background:var(--fond);font-size:clamp(14px,3.5cqh,19px);line-height:1.2;font-variant-numeric:tabular-nums}#jauge div{position:relative;height:7px;margin-top:5px;border-radius:4px;background:rgba(246,234,208,.24)}#jaugeV{display:block;height:100%;width:0;border-radius:4px;background:#8fd07a;transition:width .15s}#jauge.mal #jaugeV{background:var(--orange)}#jaugeS{position:absolute;top:-3px;width:3px;height:13px;margin-left:-1px;background:var(--sable)}
+.outil{position:absolute;pointer-events:auto;width:48px;height:48px;border-radius:7px;background:var(--fond);display:grid;place-items:center;touch-action:none}.outil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.outil:active{background:rgba(246,234,208,.35)}#pause{right:var(--d);top:var(--h)}#bVue{right:calc(var(--d) + 56px);top:var(--h)}
+#compteur{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--b);text-align:center;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.75);line-height:1}#compteur b{font-weight:800;font-size:clamp(38px,10cqh,62px);line-height:.85;font-variant-numeric:tabular-nums}#compteur span{font-size:17px}#etatEngin{display:block;font-size:18px;margin-bottom:5px}
+/* Repère dans le décor */
+#repere{position:absolute;left:0;top:0;width:0;height:0}#repere svg{position:absolute;left:-15px;top:-26px;width:30px;height:26px;fill:var(--orange);stroke:#231e15;stroke-width:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}#repereT{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 9px 2px;border-radius:4px;background:var(--fond);font-size:17px;line-height:1.25}#repere.hors svg{transform-origin:15px 13px}
+#avis{position:absolute;left:0;right:0;top:calc(var(--h) + clamp(112px,28cqh,172px));display:grid;justify-items:center;gap:5px}#avis p{max-width:min(56cqw,660px);padding:4px 15px 6px;border-radius:4px;background:var(--fond);font-size:clamp(16px,4.2cqh,23px);line-height:1.2;text-align:center;animation:avis .3s}#avis p.mal{background:#a83612;color:#fff}#avis p.bien{background:#e9e4d2;color:#1a1c16}@keyframes avis{0%{opacity:0;transform:translateY(10px)}}
+#chef{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + clamp(76px,20cqh,124px));max-width:min(46cqw,620px);padding:4px 16px 6px;border-radius:5px;background:rgba(27,24,17,.74);font-size:clamp(17px,4.5cqh,25px);line-height:1.15;text-align:center;opacity:0;transition:opacity .15s}#chef.on{opacity:1}#chef.fort{background:var(--orange);color:#1a1208;font-weight:800}
+#brief{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:800;font-size:clamp(46px,15cqh,104px);line-height:1;opacity:0;text-shadow:0 4px 30px rgba(20,18,12,.7)}#brief.go{animation:brief 2.2s ease-out}@keyframes brief{0%{opacity:0;transform:scale(1.12)}14%,70%{opacity:1;transform:none}100%{opacity:0}}
+/* Choix */
+#carte{position:absolute;pointer-events:auto;right:calc(var(--d) + 1cqw);top:50%;transform:translateY(-46%);width:min(43cqw,430px);padding:15px 18px 18px;background:rgba(27,24,17,.88);border-radius:8px}#carte strong{display:block;font-weight:800;font-size:clamp(21px,5.6cqh,31px);line-height:1.02}#carte>span{display:block;margin:5px 0 12px;font-size:clamp(15px,3.8cqh,20px);line-height:1.2}#carteC{display:grid;gap:7px}#carteC button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:7px 14px 8px;text-align:left;border-radius:5px;background:#e9e4d2;color:#1a1c16;font-weight:800;font-size:clamp(17px,4.4cqh,23px);line-height:1.1}#carteC button:active{background:#fff}#carteC b{opacity:.55}.tact #carteC b{display:none}
+#palette{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);bottom:var(--b);display:flex;gap:7px}#palette button{min-width:clamp(80px,12cqw,130px);padding:8px 12px 9px;border-radius:6px;background:rgba(27,24,17,.85);line-height:1.1}#palette b{display:block;font-weight:800;font-size:clamp(16px,4cqh,21px)}#palette span{font-size:clamp(14px,3.4cqh,17px)}#palette [aria-pressed=true]{background:var(--sable);color:var(--encre)}#palette .vide{opacity:.5}
+/* Commandes */
+#action{position:absolute;pointer-events:auto;touch-action:none;right:calc(var(--d) + 6px);bottom:calc(var(--b) + 6px);width:clamp(92px,26cqh,128px);height:clamp(92px,26cqh,128px);border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a52,#ec5f10 52%,#a63a04);color:#1d1005;font-weight:800;font-size:clamp(18px,4.7cqh,25px);line-height:1;box-shadow:0 0 0 4px rgba(20,18,12,.75),0 5px 14px rgba(0,0,0,.6)}#action small{display:block;font-size:14px;font-weight:600;margin-top:3px}.tact #action small{display:none}#action:active{filter:brightness(1.15)}
+#outils{position:absolute;right:calc(var(--d) + clamp(110px,32cqh,156px));bottom:calc(var(--b) + 6px);display:none;gap:9px;flex-direction:column}[data-outil="1"] #outils{display:flex}#outils button{pointer-events:auto;touch-action:none;display:grid;justify-items:center;align-content:center;gap:1px;width:clamp(84px,24cqh,112px);min-height:clamp(60px,18cqh,82px);padding:5px 6px;border-radius:9px;background:var(--fond);box-shadow:0 0 0 1.5px rgba(246,234,208,.45);font-size:clamp(14px,3.5cqh,17px);line-height:1.05}#outils svg{width:26px;height:18px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}#outils .on{background:rgba(246,234,208,.42)}
+#tactile{display:none}.tact #tactile{display:block}#zoneM{position:absolute;left:0;bottom:0;width:42cqw;height:66cqh;pointer-events:auto;touch-action:none}#manche{position:absolute;left:calc(var(--g) + 10px);bottom:calc(var(--b) + 6px);width:clamp(120px,40cqh,180px);height:clamp(120px,40cqh,180px);border-radius:50%;background:radial-gradient(circle,rgba(20,18,12,.5) 60%,rgba(20,18,12,.28));box-shadow:0 0 0 1.5px rgba(246,234,208,.45);opacity:.8}#manche.tenu{opacity:1}#tige{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#8b8b78,#45463a 48%,#1c1d16);box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 0 0 3px #5d5f50}
+body:has(#palette:not([hidden])) #tactile{display:none!important}body:has(#carte:not([hidden])) :is(#action,#outils,#avis){visibility:hidden}
+/* Pause, fin, réglages, métiers */
+.plein{position:absolute;inset:0;z-index:4;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:calc(16px + var(--hh)) 22px calc(16px + var(--hb));background:rgba(27,24,17,.8)}.plein h2{font-weight:800;font-size:44px;line-height:1}.plein .rang{justify-content:center;margin-top:6px}
+#fin{background:linear-gradient(to top,rgba(27,24,17,.94),rgba(27,24,17,.62) 60%,rgba(27,24,17,.25))}#final{font-weight:800;font-size:clamp(60px,20cqh,124px);line-height:.86;font-variant-numeric:tabular-nums}#mention{font-size:22px;color:#ffc48f;min-height:1.2em}#etoiles{display:flex;gap:8px}#etoiles svg{width:44px;height:44px}#savoirFin{max-width:32em;font-size:20px}#panneau p{max-width:30em}
+#album{overflow:auto;justify-content:flex-start;background:rgba(27,24,17,.95)}#fiches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 28px;width:min(94cqw,1120px);margin:10px 0;text-align:left}#fiches b{display:block;font-weight:800;font-size:24px;line-height:1.05;margin-bottom:4px;color:#ffc48f}#fiches p{font-size:18px;line-height:1.25}
+@container (max-height:480px){.plein{gap:7px}.plein h2{font-size:29px}#etoiles svg{width:28px;height:28px}.plein .cta{font-size:22px;padding:12px 24px 13px}#mention,#savoirFin{font-size:16px;line-height:1.2}#fiches{gap:11px 18px}#fiches b{font-size:19px}#fiches p{font-size:15px;line-height:1.18}}
+@container (max-aspect-ratio:1/1){#fiches{grid-template-columns:repeat(2,minmax(0,1fr))}#but{top:calc(var(--h) + 96px);max-width:70cqw}#jauge{width:76cqw;top:calc(var(--h) + 190px)}#avis{top:calc(var(--h) + 250px)}#avis p{max-width:86cqw}#carte{width:86cqw}#chef{max-width:86cqw}}
+#charge{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;background:#141510;z-index:6}[data-etat=charge] #charge{display:grid}#charge b{font-weight:800;font-size:44px;line-height:1}#charge i{display:block;width:220px;height:4px;margin-top:10px;background:#34362e;border-radius:2px;overflow:hidden}#charge u{display:block;height:100%;width:0;background:var(--orange)}
+@media(prefers-reduced-motion:reduce){#but.on,#avis p,#brief.go{animation-timing-function:step-end}}
+</style>
+</head>
+<body data-etat="charge">
+<div id="scene">
+<canvas id="vue" aria-label="Vue 3D du jeu"></canvas>
+<div id="hud">
+  <div id="repere" hidden><svg id="repereI" viewBox="0 0 30 26" aria-hidden="true"><path d="M3 3h24L15 23z"/></svg><span id="repereT"></span></div>
+  <div id="but" role="status"><strong id="butT"></strong><span id="butS"></span></div>
+  <div id="chrono"><b id="temps">0:00</b><span id="objectif"></span></div>
+  <div id="jauge" hidden><span id="jaugeT"></span><div><i id="jaugeV"></i><i id="jaugeS"></i></div></div>
+  <div id="avis" role="status"></div><div id="brief"></div><div id="chef" role="status"></div>
+  <div id="compteur"><span id="etatEngin"></span><b id="kmh">0</b> <span>km/h</span></div>
+  <div id="tactile"><div id="zoneM" aria-label="Conduite"><div id="manche"><div id="tige"></div></div></div></div>
+  <div id="outils"><button id="oHaut"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 15 13 4l10 11"/></svg><span id="oHautT"></span></button><button id="oBas"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 3l10 11L23 3"/></svg><span id="oBasT"></span></button></div>
+  <button id="action" hidden><span id="actionT"></span><small>Espace</small></button><div id="palette" role="group" aria-label="Moyens" hidden></div>
+  <div id="carte" role="dialog" aria-labelledby="carteT" hidden><strong id="carteT"></strong><span id="carteS"></span><div id="carteC"></div></div>
+  <button class="outil" id="bVue" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M3 7.500h11v9H3zM14 11l6-3.500v9L14 13"/></svg></button>
+  <button class="outil" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</div>
+<main id="accueil" class="ecran">
+  <h1>Ouvrir <br>la voie</h1>
+  <div id="missions" role="group" aria-label="Choix de la mission"></div>
+  <p id="nomMission"></p><p id="metier"></p><p id="texteMission"></p>
+  <div class="rang"><button class="cta" id="jouer">Jouer</button><button class="lien" id="metiers">Métiers du génie</button><button class="lien" id="reglages">Réglages</button><a class="lien" id="collection" href="../index.html" hidden>Tous les jeux</a><span id="record"></span></div>
+  <p class="modes"><span class="souris">Flèches ou ZQSD : conduire. R et F : lever, baisser. Espace : agir. Souris : regarder autour. C : vue. P : pause. Manette acceptée.</span><span class="doigt">Se joue en paysage : conduite à gauche, outils à droite. Glissez l’image pour regarder autour.</span></p>
+  <p class="credit">Projet indépendant et non officiel. Modèles 3D : <a href="https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03" target="_blank" rel="noopener">« Char Leclerc » par andertan</a> et <a href="https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a" target="_blank" rel="noopener">« VBMR Griffon Low Poly » par Waroxed</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, adaptés. Engins du génie, terrains et sons créés pour ce jeu.</p>
+</main>
+<div id="noir"></div>
+<section id="album" class="plein" hidden><h2>Les métiers du génie</h2><div id="fiches"></div><button class="cta" id="fermerAlbum">Fermer</button></section>
+<section id="panneau" class="plein" hidden><h2>Réglages</h2><div class="rang"><button class="lien son"></button><button class="lien voix"></button><button class="lien qual"></button></div><p id="astuce" hidden>Pour jouer en vrai plein écran sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p><button class="cta" id="fermer">Fermer</button></section>
+<section id="menuPause" class="ecran plein"><h2>Pause</h2><button class="cta" id="reprendre">Reprendre</button><div class="rang"><button class="lien" id="relancer">Recommencer</button><button class="lien son"></button><button class="lien voix"></button><button class="lien" id="quitter">Accueil</button></div></section>
+<section id="fin" class="ecran plein"><h2 id="titreFin"></h2><div id="etoiles"></div><div id="final"></div><p id="mention"></p><p id="savoirFin"></p><div class="rang"><button class="cta" id="suivante">Mission suivante</button><button class="cta" id="rejouer">Rejouer</button><button class="lien" id="retour">Accueil</button></div></section>
+<section id="panne" class="ecran plein"><h2>L'affichage 3D n'a pas démarré</h2><p>Rechargez la page. Si le problème continue, essayez avec Safari ou Chrome à jour.</p></section>
+<div id="charge" role="status"><b>Ouvrir la voie</b><span>Préparation du terrain</span><i><u id="barre"></u></i></div>
+</div>
+<script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('tact')</script>
+<!--SCRIPTS-->
+</body>
+</html>
