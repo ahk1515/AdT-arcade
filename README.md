@@ -8,6 +8,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `leclerc/index.html` : Leclerc Tout-terrain, version 2
 - `aerocombat/index.html` : Aérocombat, une école de pilotage et 7 missions en Caïman et en Tigre, à la première personne
 - `genie/index.html` : Ouvrir la voie, 8 missions du génie
+- `duel/index.html` : Duel de chars, 4 chars et 3 terrains, contre l'ordinateur
 - `sources/` : code de chaque jeu, à modifier
 
 ## Publier une mise à jour
@@ -55,6 +56,13 @@ Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu`. Ensuit
 
 Choix de conception : devant un objet suspect, le jeu s'arrête à la détection, à la prudence et au choix du bon moyen. Il ne montre ni fabrication ni neutralisation. Les engins sont des modèles simplifiés ; les chiffres viennent de sources publiques (ministère des Armées, constructeurs).
 
+## Modifier Duel de chars
+
+Dans `sources/duel/src` : `chars.js` (vitesse, blindage, puissance de chaque char), `arene.js` (les trois terrains), `combat.js` (règles : tir, blindage, avaries, zone centrale), `ia.js` (équipages de l'ordinateur et niveaux), `modeles.js` (dessin des chars), `monde.js` (décor), `son.js`, `jeu.js` (caméras, commandes, affichage), `page.html` (textes).
+Le jeu réutilise des fichiers de `sources/leclerc`, dont le modèle du Leclerc. Ensuite, dans `sources/duel` : `npm install`, `npm run construire`, puis copier `index.html` dans `duel/`. Tests : `npm test` (Playwright requis). `npm run equilibre` fait s'affronter les chars entre eux, pour vérifier qu'aucun ne domine.
+
+Les règles ne dépendent pas de l'affichage et chaque char obéit à une simple liste d'ordres : c'est la base prévue pour un futur duel en ligne. Les valeurs de jeu sont inventées pour l'équilibre, elles ne décrivent pas les vrais matériels.
+
 ## Commandes de Griffon Arcade
 
 Sur téléphone, le jeu se joue en paysage. Si la rotation est verrouillée, l'image pivote seule. Pour le vrai plein écran sur iPhone, ajouter la page à l'écran d'accueil.
@@ -75,8 +83,9 @@ Un robot qui s'illumine s'apprête à tirer : le neutraliser à temps évite le 
 
 - Griffon (Griffon Arcade, Appui Feu, Aérocombat et Ouvrir la voie) : [VBMR Griffon Low Poly](https://sketchfab.com/3d-models/vbmr-griffon-low-poly-6a580a4764a74ee59d3f6403af5e034a) par [Waroxed](https://sketchfab.com/Waroxed), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : tourelle séparée en deux parties mobiles, texture recompressée. **Ce crédit doit rester visible dans le jeu.**
 - Leclerc et Tigre d'Appui Feu : auteurs, licences CC BY 4.0 et modifications dans [`appui-feu/CREDITS.md`](appui-feu/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
-- Leclerc de Leclerc Tout-terrain et d'Ouvrir la voie : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
+- Leclerc de Leclerc Tout-terrain, d'Ouvrir la voie et de Duel de chars : [Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03) par [andertan](https://sketchfab.com/andertan), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : mise à l'échelle, pièces séparées, train de roulement et antennes refaits et animés, teintes ajustées, salissures ajoutées. **Ce crédit doit rester visible dans le jeu.**
 - Tigre et Griffon d'Aérocombat : mêmes modèles, détails dans [`aerocombat/CREDITS.md`](aerocombat/CREDITS.md). **Ces crédits doivent rester visibles dans le jeu.**
+- Leopard 2, Challenger 2 et T-90 de Duel de chars : modèles simplifiés créés pour ce jeu
 - Moteur 3D : [Three.js](https://threejs.org), licence MIT
 - Police : Saira Condensed, licence SIL Open Font 1.1
 - Autres véhicules, décors, robots, personnages, sons et interfaces : créés pour ces jeux

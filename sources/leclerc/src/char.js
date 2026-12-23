@@ -111,5 +111,5 @@ const Char = (() => {
     function fantome() { const m = new T.MeshBasicMaterial({ color: '#bfe4ff', transparent: true, opacity: .2, depthWrite: false }), g = new T.Group(), a = new T.Mesh(gC, m), b = new T.Mesh(gT, m), c = new T.Mesh(gA, m), t = new T.Mesh(new T.BoxGeometry(.6, .9, 6.2), m), u = t.clone(); a.position.y = -CG; b.position.set(AXE[0], AXE[1] - CG, AXE[2]); c.position.set(b.position.x, b.position.y + TOURILLON[1], b.position.z + TOURILLON[2]); t.position.set(VOIE, .5 - CG, 0); u.position.set(-VOIE, .5 - CG, 0); g.add(a, b, c, t, u); return g; }
     return { racine, corps, tourelle: tour1, arme, recul, pano, animer, fantome, U, phares(v) { phares.forEach(p => { p.visible = v; }); }, reflets(v, e) { for (const m of [M, Mc, Mt]) { m.envMapIntensity = v; if (e) m.envMap = e; } } };
   }
-  return { creer };
+  return { creer, loft, pave, cyl, fini, maillon };
 })();
