@@ -50,8 +50,8 @@ Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` : lan
 
 ## Modifier Ouvrir la voie
 
-Dans `sources/genie/src` : `missions.js` (lieux, textes, temps, métiers), `etapes.js` (règles de chaque mission), `terrain.js` (sol, terre que l'on creuse et pousse), `eaux.js` (crue), `engins.js` (matériels), `conduite.js` (pilotage, colonnes, objets poussés), `decor.js`, `effets.js`, `son.js`, `jeu.js` (déroulement, caméras, commandes), `page.html` (textes et commandes).
-Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu` et `sources/leclerc`. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
+Dans `sources/genie/src` : `missions.js` (lieux, textes, temps, métiers), `etapes.js` (règles de chaque mission), `terrain.js` (sol, terre que l'on creuse et pousse), `eaux.js` (crue), `engins.js` (matériels), `cabine.js` (vue du conducteur : poste de chaque engin, écran de bord, pare-brise), `ciel.js` (nuages, soleil, montagnes), `miroir.js` (reflets de la rivière), `rendu.js` (image finale, rayons du soleil), `conduite.js` (pilotage, colonnes, objets poussés), `decor.js`, `effets.js`, `son.js`, `jeu.js` (déroulement, caméras, commandes), `page.html` (textes et commandes).
+Le jeu réutilise des fichiers de `sources/griffon`, `sources/appui-feu`. Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `genie/`. Tests : `npm test` (Playwright requis) : un pilote automatique joue les huit missions jusqu'au bout.
 
 Choix de conception : devant un objet suspect, le jeu s'arrête à la détection, à la prudence et au choix du bon moyen. Il ne montre ni fabrication ni neutralisation. Les engins sont des modèles simplifiés ; les chiffres viennent de sources publiques (ministère des Armées, constructeurs).
 

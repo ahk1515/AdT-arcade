@@ -64,9 +64,9 @@ const JEUX = [
   { nom: 'Aérocombat', cle: 'aerocombat', niveaux: 8, lien: 'aerocombat/index.html', image: 'images/aerocombat.jpg', cadre: '76% 50%',
     texte: "Missions en hélicoptère. Depuis le poste de pilotage du Caïman puis du Tigre, déposez, évacuez, éclairez et protégez. Une école de pilotage pour débuter.",
     vues: [['images/aerocombat-treuil.jpg', 'Treuiller un blessé en Caïman'], ['images/aerocombat-sabord.jpg', 'Couvrir le groupe depuis la porte'], ['images/aerocombat-tigre.jpg', 'Prendre les commandes du Tigre']] },
-  { nom: 'Ouvrir la voie', cle: 'genie', niveaux: 8, lien: 'genie/index.html', image: 'images/genie.jpg', cadre: '53% 50%',
-    texte: "Missions du génie. Dégagez les routes, jetez des ponts, domptez un fleuve et sauvez un village de la crue.",
-    vues: [['images/genie-fleuve.jpg', 'Bâtir un pont flottant'], ['images/genie-digue.jpg', 'Fermer une digue avant la crue'], ['images/genie-camp.jpg', 'Protéger un hôpital de campagne']] },
+  { nom: 'Ouvrir la voie', cle: 'genie', niveaux: 8, lien: 'genie/index.html', image: 'images/genie.jpg', cadre: '46% 50%',
+    texte: "Missions du génie, aux commandes depuis la cabine. Dégagez les routes, jetez des ponts, domptez un fleuve et sauvez un village de la crue.",
+    vues: [['images/genie-fleuve.jpg', 'Bâtir un pont flottant'], ['images/genie-digue.jpg', 'Fermer une digue, vu de la cabine'], ['images/genie-camp.jpg', 'Protéger un hôpital de campagne']] },
 ];
 /* Progression déjà enregistrée sur cet appareil par chaque jeu : « etoiles », ou « n » pour Appui Feu. */
 function progression(j) { let n = 0; try { for (let i = 0; i < j.niveaux; i++) { const m = JSON.parse(localStorage.getItem(j.cle + '-m' + i)) || {}; n += m.etoiles || m.n || 0; } } catch { } return n ? `${n} chevrons sur ${j.niveaux * 3}` : ''; }

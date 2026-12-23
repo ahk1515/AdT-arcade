@@ -16,7 +16,7 @@ const Ciel = (() => {
     float f6(vec2 p){ return f3(p) * .80 + (b2(p * 9.1 + 3.3) * .5 + b2(p * 18.7) * .3 + b2(p * 38.) * .2) * .20; }
     void main(){
       float az = (v.x - .5) * 6.2831853, y = v.y * v.y; float c = sqrt(max(0., 1. - y * y)); vec3 d = vec3(sin(az) * c, y, cos(az) * c); float s = max(dot(d, uS), 0.);
-      vec3 col = mix(hor, zen, 1. - exp(-y * mix(3.6, 1.6, gris))); col = mix(col, hor * 1.12, exp(-y * 14.) * .7);
+      vec3 col = mix(hor, zen, 1. - exp(-y * mix(3.6, 1.6, gris))); col = mix(col, hor * 1.12, exp(-y * 14.) * .7); { float m = 1. - exp(-y * 3.6); col.g += .16 * m * (1. - m) * 4. * (1. - gris) * smoothstep(.0, .25, hor.r - hor.b); }
       /* cirrus : voiles fins, étirés par le vent */
       vec2 q = d.xz / (y + .22); float ci = f6(vec2(q.x * .55 + q.y * .2, q.y * 2.6) * 1.3 + graine * 3.) * smoothstep(.02, .3, y); col = mix(col, clair, smoothstep(.52, .9, ci) * .5 * (1. - gris));
       /* cumulus : douze tranches superposées, chacune ombrée vers le soleil */
