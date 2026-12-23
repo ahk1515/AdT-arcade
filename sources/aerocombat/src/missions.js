@@ -127,7 +127,20 @@ const MISSIONS = (() => {
         aller('Rejoignez le lac', 130, 420, 220, { radio: [PC, 'Beau travail. La base vous attend.'] }),
         poser('Posez-vous près du lac', { ...L.epervier, x: L.epervier.x, z: L.epervier.z }, { simple: 1, radio: [PC, 'Posez-vous à Épervier, les Griffon prendront le relais.'], debut: P => { P.S.radar = null; P.ajouter('griffon', 'ami', L.epervier.x + 34, L.epervier.z - 22, { cap: 2 }); P.ajouter('griffon', 'ami', L.epervier.x + 42, L.epervier.z - 10, { cap: 2 }); } })
       ],
-      chevrons: [['Les huit habitants sont en sécurité', () => true], ['Jamais repéré par le radar', S => !S.stats.reperages], ['Appareil peu abîmé', S => S.stats.degats < 45]] }
+      chevrons: [['Les huit habitants sont en sécurité', () => true], ['Jamais repéré par le radar', S => !S.stats.reperages], ['Appareil peu abîmé', S => S.stats.degats < 45]] },
+    /* ---------- École ---------- */
+    { nom: 'Premier vol', appareil: 'caiman', lumiere: 'jour', duree: '3 min', role: 'École de pilotage',
+      texte: 'Pas à pas : décoller, avancer, virer, s’arrêter et se poser. À faire en premier.',
+      debut: P => { P.monter('caiman', L.base.x, L.base.z, 0); },
+      etapes: [
+        { titre: 'Décollez', conseil: ['Maintenez Espace.', 'Poussez le manche droit vers le haut.'], debut: P => P.radio(CHEF, 'Bienvenue à bord. Tire doucement, on monte.'), maj: P => P.vol() > 14 },
+        { titre: 'Avancez', conseil: ['Maintenez Z ou la flèche du haut. Lâchez pour ralentir.', 'Poussez le manche gauche vers le haut. Lâchez pour ralentir.'], porte: 24, but: () => ({ x: -110, z: -2110, r: 34 }), debut: P => P.radio(CHEF, 'Pique un peu du nez. Passe dans le cercle.'), maj: P => d2(P.S.heli, -110, -2110) < 34 },
+        { titre: 'Virez vers le cercle', conseil: ['Gardez Z et ajoutez Q ou D pour tourner.', 'Gardez le manche gauche poussé et inclinez-le de côté.'], porte: 26, but: () => ({ x: 60, z: -1820, r: 36 }), debut: P => P.radio(CHEF, 'Bien. Maintenant incline, l’appareil tourne tout seul.'), maj: P => d2(P.S.heli, 60, -1820) < 36 },
+        { titre: 'Revenez vers la base', conseil: ['Faites demi-tour : Q ou D, sans lâcher Z.', 'Faites demi-tour avec le manche gauche.'], porte: 26, but: () => ({ x: -20, z: -2170, r: 36 }), debut: P => P.radio(CHEF, 'Demi-tour, on rentre.'), maj: P => d2(P.S.heli, -20, -2170) < 36 },
+        { titre: 'Arrêtez-vous au-dessus de la base', conseil: ['Lâchez tout : l’appareil s’arrête seul. Tenez trois secondes.', 'Lâchez les manches : l’appareil s’arrête seul. Tenez trois secondes.'], but: () => ({ x: L.base.x, z: L.base.z, r: 70 }), debut: P => P.radio(CHEF, 'Approche, et lâche tout. Il va s’arrêter seul.'), maj: (P, dt) => { const k = P.S.k, ok = d2(P.S.heli, L.base.x, L.base.z) < 70 && Vol.vitesse(P.S.heli) < 5; k.part = Math.max(0, (k.part || 0) + (ok ? dt / 3 : -dt)); return k.part >= 1; } },
+        poser('Posez-vous', L.base, { simple: 1, radio: [CHEF, 'Descends doucement. Si tu préfères, demande le poser assisté.'] })
+      ],
+      chevrons: [['Le tour est bouclé', () => true], ['Appareil intact', S => S.heli.pv > 98], ['En moins de 3 minutes', S => S.t < 180]] }
   ];
 
   /* ---------- Observation derrière une crête ---------- */

@@ -6,7 +6,7 @@ Collection de mini-jeux 3D gratuits en français, jouables sur ordinateur et sma
 - `griffon/index.html` : Griffon Arcade 0.6 (un seul fichier, fonctionne aussi hors connexion)
 - `appui-feu/index.html` : Appui Feu 0.2
 - `leclerc/index.html` : Leclerc Tout-terrain, version 2
-- `aerocombat/index.html` : Aérocombat, 7 missions en Caïman et en Tigre
+- `aerocombat/index.html` : Aérocombat, une école de pilotage et 7 missions en Caïman et en Tigre, à la première personne
 - `genie/index.html` : Ouvrir la voie, 8 missions du génie
 - `sources/` : code de chaque jeu, à modifier
 
@@ -45,8 +45,8 @@ Ensuite : `npm install`, `npm run construire`, puis copier `index.html` dans `le
 
 ## Modifier Aérocombat
 
-Dans `sources/aerocombat/src` : `missions.js` (les 7 missions, textes et étapes), `partie.js` (règles, armes, menaces), `vol.js` (pilotage), `relief.js` (carte), `monde.js` (décor, lumière), `caiman.js` et `habitacle.js` (appareil et cabines), `optique.js` (jumelles de nuit, thermique), `effets.js`, `son.js`, `jeu.js` (caméras, commandes, affichage), `page.html` (textes).
-Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` : lancer d'abord `npm install` dans `sources/griffon`. Ensuite, dans `sources/aerocombat` : `npm run construire`, puis copier `index.html` dans `aerocombat/`. Tests : `npm test` (Playwright requis). `npm run robot` fait jouer les 7 missions par un pilote automatique.
+Dans `sources/aerocombat/src` : `missions.js` (les 7 missions et l'école, textes et étapes), `partie.js` (règles, armes, menaces), `vol.js` (pilotage), `relief.js` (carte), `monde.js` (décor, lumière), `caiman.js` et `habitacle.js` (appareil et cabines), `optique.js` (jumelles de nuit, thermique), `effets.js`, `son.js`, `jeu.js` (caméras, commandes, affichage), `page.html` (textes).
+Le jeu réutilise des fichiers de `sources/griffon` et `sources/appui-feu` : lancer d'abord `npm install` dans `sources/griffon`. Ensuite, dans `sources/aerocombat` : `npm run construire`, puis copier `index.html` dans `aerocombat/`. Tests : `npm test` (Playwright requis). `npm run robot` fait jouer les 8 missions par un pilote automatique.
 
 ## Modifier Ouvrir la voie
 
